@@ -935,6 +935,80 @@
       margin-top: 8px;
     }
 
+    /* 玩法说明弹窗 */
+    .guide-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(28, 25, 23, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .guide-modal.open { display: flex; }
+
+    .guide-card {
+      width: 100%;
+      max-width: 392px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--white);
+      border: 2.5px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      border-radius: 22px;
+      animation: popUp 0.2s ease-out;
+    }
+
+    .guide-sec-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      margin: 12px 0 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .guide-sec-title:first-child { margin-top: 0; }
+
+    .scene-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .scene-pill {
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 13px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+
+    .scene-pill b { font-weight: 900; }
+
+    .guide-outcome {
+      background: var(--yellow-soft);
+      border: 1.5px dashed var(--ink);
+      border-radius: 13px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 13px;
+    }
+
+    .bulb-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--yellow);
+      font-size: 18px;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -963,6 +1037,7 @@
     <header class="top-bar" id="globalTopBar">
       <button class="icon-btn" id="topBackBtn">🏠 首页</button>
       <span id="topCenterLabel" style="font-size:13px; font-weight:900; color:var(--muted);"></span>
+      <button class="icon-btn bulb-btn hidden" id="homeGuideBtn" title="玩法说明">💡</button>
       <button class="icon-btn" id="topRightBtn" style="background:var(--yellow);">📦 我的箱子</button>
     </header>
 
@@ -1290,6 +1365,47 @@
     </div>
   </div>
 
+  <!-- ===== 玩法说明弹窗（场景 + 规则 + 结局爽点） ===== -->
+  <div class="guide-modal" id="guideModal">
+    <div class="guide-card">
+      <div class="ngl-card-head" style="justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="ngl-avatar">💡</div>
+          <div>
+            <div style="font-size:16.5px; font-weight:900;">吐槽盲盒局 · 怎么玩才嗨？</div>
+            <div style="font-size:12px; opacity:0.92;">把平时不敢当面讲的话，变成全场笑点</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeGuideBtn" style="height:30px; padding:0 10px;">✕</button>
+      </div>
+
+      <div class="ngl-card-body">
+        <div class="guide-sec-title">🎯 啥场合最适合拿出来玩？</div>
+        <div class="scene-grid">
+          <div class="scene-pill"><b>🎙️ 播间整活 / 周年庆：</b>提前把链接丢粉丝群收盲盒，开播公开“处刑”主播，公屏瞬间刷爆。</div>
+          <div class="scene-pill"><b>🥂 朋友聚会 / 饭局微醺：</b>玩腻了老套真心话？熟人之间忍对方好久的小毛病，一次匿名吐个痛快。</div>
+          <div class="scene-pill"><b>🛋️ 宿舍夜聊 / 团建破冰：</b>每人偷偷塞两条，轮流开盲盒猜是谁写的，比玩桌游还上头。</div>
+        </div>
+
+        <div class="guide-sec-title">🎮 具体怎么玩？</div>
+        <div class="scene-grid">
+          <div class="scene-pill"><b>① 建箱甩群里：</b>选好 4 个吐槽方向，群里人免登录直接塞盲盒，随便编假名逗你；想让惩罚不赖账，提前把真实昵称藏进封条里。</div>
+          <div class="scene-pill"><b>② 现场翻牌辩解：</b>开播或聚会时点「箱主直通链接」开箱，抽中哪条念哪条，30 秒倒计时看你能不能圆回来。</div>
+          <div class="scene-pill"><b>③ 全场投票定生死：</b>大伙儿觉得圆过去了就点「放过」；嘴硬圆不回来，直接点「现场处刑」！</div>
+        </div>
+
+        <div class="guide-sec-title">🔥 玩完会怎么样？</div>
+        <div class="guide-outcome">
+          • 判<b>「处刑」</b>立刻自动抽签：清唱、土味情话、夸人 30 秒，当场兑现绝不冷场。<br />
+          • 猜完一键<b>撕封条破案</b>：当场揪出幕后黑手，谁也别想事后赖账！<br />
+          • <b>只留名场面，不伤和气</b>：吐槽内容只有箱主本人能看，玩完随时删箱清场，把憋着的小别扭全变成笑料。
+        </div>
+
+        <button type="button" class="btn btn-grad btn-full" id="guideStartCreateBtn" style="padding:12px;">✨ 手痒了，马上开一局</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1602,6 +1718,7 @@
       const topBar = document.getElementById('globalTopBar');
       const backBtn = document.getElementById('topBackBtn');
       const rightBtn = document.getElementById('topRightBtn');
+      const guideBtn = document.getElementById('homeGuideBtn');
       const label = document.getElementById('topCenterLabel');
       if (mode === 'submit') {
         // 写吐槽页藏掉全局顶栏，防止路人点跑，专心写完再裂变
@@ -1612,10 +1729,12 @@
       if (mode === 'home') {
         backBtn.classList.add('hidden');
         rightBtn.classList.add('hidden');
+        guideBtn.classList.remove('hidden');
         label.textContent = '👀 匿名吐槽盲盒机';
       } else {
         backBtn.classList.remove('hidden');
         rightBtn.classList.remove('hidden');
+        guideBtn.classList.add('hidden');
         label.textContent = '';
       }
     }
@@ -2147,6 +2266,20 @@
 
     document.getElementById('homeCreateBtn').addEventListener('click', () => navigate('?mode=create'));
     document.getElementById('homeMyBoxesBtn').addEventListener('click', () => navigate('?mode=my'));
+    document.getElementById('homeGuideBtn').addEventListener('click', () => {
+      playTone(560, 0.06);
+      document.getElementById('guideModal').classList.add('open');
+    });
+    document.getElementById('closeGuideBtn').addEventListener('click', () => {
+      document.getElementById('guideModal').classList.remove('open');
+    });
+    document.getElementById('guideModal').addEventListener('click', (e) => {
+      if (e.target.id === 'guideModal') document.getElementById('guideModal').classList.remove('open');
+    });
+    document.getElementById('guideStartCreateBtn').addEventListener('click', () => {
+      document.getElementById('guideModal').classList.remove('open');
+      navigate('?mode=create');
+    });
 
     document.getElementById('presetHostBtn').addEventListener('click', () => {
       fillCreatePreset('host');
