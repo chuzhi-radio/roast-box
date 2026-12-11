@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>匿名吐槽箱 👀 潮流盲盒机</title>
+  <style>
+    :root {
+      --bg-outer: #f2e8d4;
+      --bg: #fff8e7;
+      --white: #ffffff;
+      --ink: #1c1917;
+      --muted: #6f655c;
+      --grad: linear-gradient(135deg, #ff5e62 0%, #ff9966 100%);
+      --grad-soft: linear-gradient(135deg, #fff0ec 0%, #fff6e0 100%);
+      --orange: #ff5a36;
+      --orange-soft: #ffe6df;
+      --mint: #2cc990;
+      --mint-soft: #dbf9ed;
+      --yellow: #ffd13b;
+      --yellow-soft: #fff2bf;
+      --border: 2px solid #1c1917;
+      --shadow: 4px 4px 0 #1c1917;
+      --shadow-sm: 2px 2px 0 #1c1917;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* 9:16 竖屏手机容器 */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(280px 220px at 85% 8%, rgba(255, 130, 96, 0.18), transparent 72%),
+        radial-gradient(240px 220px at 10% 88%, rgba(255, 209, 59, 0.22), transparent 72%),
+        radial-gradient(rgba(28, 25, 23, 0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 18px 18px;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      box-shadow: 0 0 0 2px #1c1917, 0 26px 64px rgba(28, 25, 23, 0.2);
+    }
+
+    @media (max-width: 450px) {
+      body { background: var(--bg); }
+      .phone-frame { max-width: 100%; box-shadow: none; }
+    }
+
+    /* 顶栏极简 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 6px;
+      min-height: 54px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      user-select: none;
+    }
+
+    .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+    /* 通用实体按钮 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--white);
+      color: var(--ink);
+      padding: 15px 18px;
+      border-radius: 18px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn:disabled { opacity: 0.5; pointer-events: none; }
+    .btn-grad { background: var(--grad); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: var(--ink); }
+    .btn-mint { background: var(--mint); color: var(--ink); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-ink { background: var(--ink); color: var(--yellow); }
+    .btn-sm { padding: 9px 13px; font-size: 13.5px; border-radius: 13px; box-shadow: var(--shadow-sm); }
+    .btn-full { width: 100%; }
+
+    .view-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ===== 1. 极简首页（重心下移，一屏海报感） ===== */
+    .home-hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 8px 18px;
+    }
+
+    .mascot-bubble {
+      width: 96px;
+      height: 96px;
+      border-radius: 30px;
+      background: var(--grad);
+      border: 2.5px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      margin-bottom: 22px;
+      transform: rotate(-4deg);
+      animation: floaty 3s ease-in-out infinite;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      50% { transform: rotate(2deg) translateY(-6px); }
+    }
+
+    .home-headline {
+      font-size: 27px;
+      font-weight: 900;
+      line-height: 1.32;
+      letter-spacing: -0.3px;
+      margin-bottom: 12px;
+    }
+
+    .home-sub {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+      max-width: 290px;
+    }
+
+    .thumb-dock {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    .demo-foot-link {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .text-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .text-link:hover { color: var(--ink); }
+
+    /* ===== 2. 极简建盒页 ===== */
+    .ngl-card {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: 5px 5px 0 var(--ink);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .ngl-card-head {
+      background: var(--grad);
+      border-bottom: var(--border);
+      padding: 15px 16px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ngl-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .ngl-card-body {
+      padding: 16px;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      background: var(--bg);
+      border: var(--border);
+      border-radius: 13px;
+      padding: 12px 13px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(255, 209, 59, 0.55);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--white);
+      border: 1.8px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .tag-chip.active {
+      background: var(--ink);
+      color: var(--yellow);
+      transform: translateY(-1px);
+    }
+
+    .tag-chip:active { transform: translate(1px, 1px); box-shadow: none; }
+
+    /* ===== 3. 我的吐槽箱列表页（可打开看吐槽 + 可删箱子） ===== */
+    .my-box-card {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .my-box-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .my-box-title {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .count-pill {
+      flex-shrink: 0;
+      background: var(--yellow);
+      border: 1.5px solid var(--ink);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .my-box-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .trash-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: var(--border);
+      background: var(--orange-soft);
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .trash-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+    /* ===== 4. 写吐槽页（NGL 活人感 + 黄金居中比例 + 底部大拇指热区） ===== */
+    .submit-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 8px;
+    }
+
+    .submit-hero-top {
+      text-align: center;
+      padding: 12px 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .submit-hero-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      color: var(--ink);
+    }
+
+    .safe-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--mint-soft);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* 固定情景分类：2x2 整齐网格，单行绝不折行 */
+    .prompt-words-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 2px 0 10px;
+    }
+
+    .prompt-words-wrap .tag-chip {
+      justify-content: center;
+      white-space: nowrap;
+      padding: 8px 10px;
+      font-size: 13.5px;
+    }
+
+    /* 独立灵感词条（只激发联想，不改分类） */
+    .inspire-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--yellow-soft);
+      border: 1.5px dashed rgba(28, 25, 23, 0.35);
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin: 2px 0 8px;
+    }
+
+    .inspire-words {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dice-chip {
+      flex-shrink: 0;
+      background: var(--yellow);
+      border: 1.5px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 开箱台按情景统计筛选条 */
+    .filter-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      flex-shrink: 0;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--ink);
+      color: var(--yellow);
+    }
+
+    .ngl-textarea {
+      width: 100%;
+      min-height: 110px;
+      border: none !important;
+      border-radius: 0 !important;
+      background: var(--white) !important;
+      box-shadow: none !important;
+      padding: 8px 2px 8px;
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.58;
+      resize: none;
+    }
+
+    .compose-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1.5px dashed rgba(28, 25, 23, 0.16);
+    }
+
+    /* 折叠小开关（真名/自罚项用） */
+    .soft-toggle {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1.5px dashed rgba(28, 25, 23, 0.25);
+      background: #fffcf5;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .realname-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .realname-input {
+      flex: 1;
+      padding: 8px 10px !important;
+      font-size: 13px !important;
+      border-radius: 10px !important;
+      border: 1.5px solid var(--ink) !important;
+      background: var(--white) !important;
+    }
+
+    /* 导入箱子面板 */
+    .import-drawer {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* 翻牌页：真名彩蛋封印条（先猜后撕！） */
+    .reveal-seal-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px dashed rgba(28, 25, 23, 0.18);
+    }
+
+    .seal-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #1c1917,
+        #1c1917 8px,
+        #2b2623 8px,
+        #2b2623 16px
+      );
+      color: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .seal-btn:active { transform: scale(0.98); }
+
+    .seal-revealed {
+      width: 100%;
+      background: var(--yellow-soft);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      animation: stampIn 0.2s ease-out;
+    }
+
+    .alias-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--yellow-soft);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    /* ===== 5. 播间开箱卡池（重心下移大按钮） ===== */
+    .stage-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 14px;
+    }
+
+    .stage-mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mini-stats-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mini-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: var(--white);
+    }
+    .mini-badge.green { background: var(--mint-soft); }
+    .mini-badge.red { background: var(--orange-soft); }
+
+    .blind-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .blind-tile {
+      position: relative;
+      min-height: 144px;
+      background: var(--yellow);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .blind-tile:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .blind-tile.status-forgive { background: var(--mint-soft); }
+    .blind-tile.status-punish { background: var(--orange-soft); }
+
+    .tile-tag {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--ink);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .tile-preview {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 8px 0 6px;
+      line-height: 1.4;
+    }
+
+    /* ===== 6. 全屏 9:16 翻牌审判页（NGL 海报卡 + 底置大拇指操作） ===== */
+    .full-judge {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-outer);
+      display: none;
+      justify-content: center;
+    }
+    .full-judge.open { display: flex; }
+
+    .judge-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(280px 220px at 80% 10%, rgba(255, 110, 96, 0.16), transparent 72%),
+        radial-gradient(rgba(28, 25, 23, 0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 18px 18px;
+      border-left: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+      padding: 14px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      animation: popUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 450px) {
+      .judge-shell { max-width: 100%; border: none; }
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .judge-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .more-menu {
+      position: absolute;
+      top: 42px;
+      right: 0;
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 14px;
+      padding: 6px;
+      z-index: 75;
+      min-width: 155px;
+    }
+
+    .more-menu button {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .more-menu button:hover { background: var(--bg); }
+    .more-menu button.danger { color: var(--orange); }
+
+    /* NGL 风格可截图大海报卡 */
+    .judge-poster {
+      position: relative;
+      background: var(--white);
+      border: var(--border);
+      box-shadow: 6px 6px 0 var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      margin: auto 0 16px;
+    }
+
+    .judge-poster-head {
+      background: var(--grad);
+      border-bottom: var(--border);
+      padding: 14px 18px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .judge-poster-body {
+      padding: 24px 20px 20px;
+      min-height: 195px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .judge-big-text {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.5;
+      color: var(--ink);
+      word-break: break-word;
+      margin-bottom: 18px;
+    }
+
+    .judge-author {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .big-stamp {
+      position: absolute;
+      top: 56px;
+      right: 16px;
+      padding: 5px 12px;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      transform: rotate(-12deg);
+      box-shadow: 3px 3px 0 var(--ink);
+      animation: stampIn 0.2s ease-out;
+    }
+    .big-stamp.forgive { background: var(--mint); color: var(--ink); }
+    .big-stamp.punish { background: var(--orange); color: #fff; }
+
+    @keyframes stampIn {
+      from { opacity: 0; transform: rotate(-20deg) scale(2); }
+      to { opacity: 1; transform: rotate(-12deg) scale(1); }
+    }
+
+    /* 底置大拇指操作区 */
+    .judge-bottom-dock {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .timer-bar {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .timer-sec {
+      font-family: ui-monospace, monospace;
+      font-size: 21px;
+      font-weight: 900;
+    }
+    .timer-sec.urgent { color: var(--orange); }
+
+    .timer-track {
+      height: 9px;
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--yellow);
+      transition: width 0.25s linear;
+    }
+    .timer-fill.urgent { background: var(--orange); }
+
+    .verdict-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .penalty-drawer {
+      background: var(--orange-soft);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .penalty-val {
+      background: var(--white);
+      border: var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .share-url-pill {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 6px 0 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--yellow);
+      border: 2px solid var(--yellow);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- 极简顶栏 -->
+    <header class="top-bar" id="globalTopBar">
+      <button class="icon-btn" id="topBackBtn">🏠 首页</button>
+      <span id="topCenterLabel" style="font-size:13px; font-weight:900; color:var(--muted);"></span>
+      <button class="icon-btn" id="topRightBtn" style="background:var(--yellow);">📦 我的箱子</button>
+    </header>
+
+    <!-- ===== 视图 1：极简首页（一句话 + 重心下移大按钮） ===== -->
+    <main id="viewHome" class="view-screen hidden">
+      <div class="home-hero">
+        <div class="mascot-bubble">😈</div>
+        <h1 class="home-headline">敢不敢听听<br />大家背地里怎么吐槽你？👀</h1>
+        <p class="home-sub">发一条链接出去，大家免登录匿名塞盲盒，你凭口令现场翻牌受刑 🔥</p>
+      </div>
+
+      <div class="thumb-dock">
+        <button class="btn btn-grad btn-full" id="homeCreateBtn">✨ 生成我的吐槽箱</button>
+        <button class="btn btn-full" id="homeMyBoxesBtn">📦 查看我的吐槽箱 <span id="homeMyCount" style="font-size:13px; color:var(--orange);"></span></button>
+        <div class="demo-foot-link">
+          <button class="text-link" id="homeDemoBtn">👀 先去玩玩「初之一周年示例箱」→</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== 视图 2：极简创建箱子 → 直接生链接 ===== -->
+    <main id="viewCreate" class="view-screen hidden">
+      <div style="margin:auto 0; padding: 12px 0;">
+        <div class="ngl-card" id="createFormCard">
+          <div class="ngl-card-head">
+            <div class="ngl-avatar">🎁</div>
+            <div>
+              <div style="font-size:17px; font-weight:900;">生成你的匿名吐槽箱</div>
+              <div style="font-size:12px; opacity:0.92;">填完 3 项，立刻拿到链接发群里</div>
+            </div>
+          </div>
+
+          <div class="ngl-card-body">
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+              <button type="button" class="btn btn-sm btn-yellow" id="presetHostBtn" style="flex:1;">🎙️ 播间吐槽词</button>
+              <button type="button" class="btn btn-sm" id="presetPublicBtn" style="flex:1;">👯 朋友互吐词</button>
+            </div>
+
+            <form id="createBoxForm">
+              <div class="field">
+                <label for="cTitle">箱子名字</label>
+                <input type="text" id="cTitle" placeholder="例如：初之播间一周年吐槽箱" required maxlength="30" />
+              </div>
+              <div class="field">
+                <label for="cCreator">你的昵称</label>
+                <input type="text" id="cCreator" placeholder="例如：初之" maxlength="16" />
+              </div>
+              <div class="field">
+                <label for="cPasscode">设置开箱口令（4–16 位，看吐槽/删箱子用）</label>
+                <input type="text" id="cPasscode" placeholder="例如：1211" required minlength="4" maxlength="16" />
+              </div>
+              <div class="field">
+                <label>给吐槽人的 4 个灵感短词组（固定分类，方便统计）</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;" id="shortTagInputs"></div>
+              </div>
+              <button type="button" class="soft-toggle" id="togglePenaltyEditBtn" style="margin-bottom:10px; margin-top:0;">
+                <span>⚙️ 修改处刑自罚项（已按模板配好）</span>
+                <span id="penaltyEditArrow">展开</span>
+              </button>
+              <div id="penaltyEditWrap" class="field hidden">
+                <textarea id="cPenalties" style="min-height:92px; font-size:13.5px;" placeholder="每行一条自罚项"></textarea>
+              </div>
+              <button type="submit" class="btn btn-grad btn-full" style="margin-top:6px;">🚀 生成箱子并拿链接</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 建完立刻出链接 -->
+        <div class="ngl-card hidden" id="createdResultCard">
+          <div class="ngl-card-head">
+            <div class="ngl-avatar">🎉</div>
+            <div>
+              <div style="font-size:17px; font-weight:900;">吐槽箱建好啦！</div>
+              <div style="font-size:12px; opacity:0.92;">已自动存进你的「我的吐槽箱」</div>
+            </div>
+          </div>
+          <div class="ngl-card-body">
+            <div style="font-size:13px; font-weight:800;">🔗 发给粉丝 / 朋友的匿名吐槽链接</div>
+            <input type="text" class="share-url-pill" id="shareSubmitUrl" readonly onclick="this.select()" style="width:100%;" />
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:14px;">
+              <button class="btn btn-sm btn-grad" id="copySubmitUrlBtn">📋 复制发出去</button>
+              <button class="btn btn-sm btn-yellow" id="visitSubmitUrlBtn">👀 打开试填</button>
+            </div>
+            <button class="btn btn-mint btn-full" id="visitOpenUrlBtn">📦 直接进开箱台看吐槽</button>
+            <div style="text-align:center; margin-top:10px; font-size:12px; color:var(--muted);">
+              💡 换手机登录时，凭链接和刚才设的口令就能找回
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== 视图 3：我的吐槽箱列表（可查看、可删除不要的箱子） ===== -->
+    <main id="viewMyBoxes" class="view-screen hidden">
+      <div style="margin-bottom:14px;">
+        <h2 style="font-size:21px; font-weight:900;">📦 我的吐槽箱</h2>
+        <p style="font-size:13px; color:var(--muted);">点箱子直接看大家匿名吐了啥，不要的箱子点 🗑️ 直接删掉</p>
+      </div>
+
+      <div id="myBoxesList" style="flex:1; overflow-y:auto;"></div>
+
+      <!-- 跨设备导入已有箱子（手机建盒 -> 电脑投屏无缝同步） -->
+      <div id="importBoxDrawer" class="import-drawer hidden">
+        <div style="font-size:14px; font-weight:900; margin-bottom:8px;">🔑 导入手机/别处建好的箱子</div>
+        <div class="field" style="margin-bottom:8px;">
+          <input type="text" id="importUrlInput" placeholder="粘贴吐槽箱链接，或直接输入箱子 ID" style="padding:9px 11px; font-size:13.5px;" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <input type="password" id="importPassInput" placeholder="输入开箱口令" style="padding:9px 11px; font-size:13.5px;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn btn-sm" id="cancelImportBtn">取消</button>
+          <button type="button" class="btn btn-sm btn-mint" id="confirmImportBtn">确认导入</button>
+        </div>
+      </div>
+
+      <div class="thumb-dock">
+        <button class="btn btn-grad btn-full" id="myCreateNewBtn">✨ 再建一个新吐槽箱</button>
+        <button class="btn btn-sm btn-full" id="openImportDrawerBtn">🔑 换设备了？导入已有吐槽箱</button>
+      </div>
+    </main>
+
+    <!-- ===== 视图 4：写吐槽界面（NGL 活人感 + 黄金比例 + 短词组灵感） ===== -->
+    <main id="viewSubmit" class="view-screen hidden">
+      <div class="submit-stage">
+        <div class="submit-hero-top">
+          <div class="submit-hero-title">🤫 匿名开麦，别客气</div>
+          <span class="safe-pill">🔒 全程匿名 · 不记身份 · 放心乱吐</span>
+        </div>
+
+        <div id="submitFormArea" style="display:flex; flex-direction:column; gap:13px; margin:auto 0;">
+          <div class="ngl-card">
+            <div class="ngl-card-head">
+              <div class="ngl-avatar">😈</div>
+              <div style="min-width:0; flex:1;">
+                <div id="submitBoxTitle" style="font-size:17px; font-weight:900; line-height:1.25;">加载中…</div>
+                <div style="font-size:12px; opacity:0.92; margin-top:2px;">
+                  <span id="submitCreatorName"></span> 的盲盒 · <span id="submitBoxCount">已塞 0 条</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ngl-card-body">
+              <!-- 箱主锁定的固定情景分类（用于后台准确统计） -->
+              <div class="prompt-words-wrap" id="submitWordChips"></div>
+
+              <textarea class="ngl-textarea" id="roastTextarea" placeholder="💡 比如：忘词硬撑、突然冷场、喊人救场 👀" maxlength="160"></textarea>
+
+              <div class="compose-bar">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="alias-btn" id="rollAliasBtn">🎭 <span id="aliasText">熬夜守灯人</span> ↻</button>
+                  <button type="button" class="dice-chip" id="rollInspireBtn" title="换一组输入框灵感提示">🎲 换灵感</button>
+                </div>
+                <span style="font-size:12px; font-weight:800; color:var(--muted);"><span id="charCount">0</span>/160</span>
+              </div>
+
+              <button type="button" class="soft-toggle" id="toggleRealNameBtn">
+                <span>🔓 猜完想亮明身份？点我藏个真实昵称</span>
+                <span id="realNameArrow">选填</span>
+              </button>
+              <div class="realname-row hidden" id="realNameWrap">
+                <input type="text" class="realname-input" id="realNameInput" placeholder="输入你的昵称，开箱先隐藏、猜完再揭晓" maxlength="20" />
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-grad btn-full" id="submitRoastBtn">🚀 匿名塞进吐槽箱</button>
+        </div>
+
+        <!-- 提交成功态 -->
+        <div id="submitDoneArea" class="ngl-card hidden">
+          <div class="ngl-card-head">
+            <div class="ngl-avatar">🎉</div>
+            <div>
+              <div style="font-size:17px; font-weight:900;">悄悄塞进盲盒啦！</div>
+              <div style="font-size:12px; opacity:0.92;">谁也不知道这条是你写的 🤫</div>
+            </div>
+          </div>
+          <div class="ngl-card-body" style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn btn-grad btn-full" id="submitAnotherBtn">😈 手痒，再吐一条</button>
+            <button class="btn btn-yellow btn-full" id="makeOwnBoxBtn">✨ 我也建一个我的吐槽箱</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; padding:2px 4px;">
+          <button class="text-link" id="copyCurrentLinkBtn">🔗 复制链接喊人来吐</button>
+          <button class="text-link" id="switchToOpenBtn">🔑 我是箱主 · 进来看吐槽</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== 视图 5：箱主开箱台（口令页 + 盲盒卡池 + 底置盲抽按钮） ===== -->
+    <main id="viewOpen" class="view-screen hidden">
+      <!-- 口令解锁 -->
+      <section id="unlockPanel" style="margin:auto 0;">
+        <div class="ngl-card">
+          <div class="ngl-card-head">
+            <div class="ngl-avatar">🔑</div>
+            <div>
+              <div id="unlockBoxTitle" style="font-size:17px; font-weight:900;">解锁吐槽箱</div>
+              <div id="unlockHint" style="font-size:12px; opacity:0.92;">输入开箱口令查看大家匿名的吐槽</div>
+            </div>
+          </div>
+          <div class="ngl-card-body">
+            <input type="password" id="unlockPassInput" placeholder="输入开箱口令" style="text-align:center; font-size:18px; font-weight:900; letter-spacing:4px; margin-bottom:12px;" />
+            <button class="btn btn-grad btn-full" id="unlockBtn">🔓 解锁看吐槽</button>
+            <div style="text-align:center; margin-top:12px;">
+              <button class="text-link" id="backToSubmitBtn">← 返回匿名写吐槽页</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 解锁后的盲盒卡池 -->
+      <section id="stagePanel" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+        <div class="stage-mini-head">
+          <h1 id="stageBoxTitle" style="font-size:17px; font-weight:900; line-height:1.28; min-width:0; word-break:break-word;"></h1>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="icon-btn" id="refreshStageBtn">🔄</button>
+            <button class="icon-btn" id="copyStageShareBtn">🔗 发链接</button>
+          </div>
+        </div>
+
+        <div class="mini-stats-row">
+          <span class="mini-badge">🎁 未拆 <span id="statPending">0</span></span>
+          <span class="mini-badge green">😇 放过 <span id="statForgive">0</span></span>
+          <span class="mini-badge red">🔥 处刑 <span id="statPunish">0</span></span>
+        </div>
+
+        <!-- 按箱主设定的固定情景统计与筛选 -->
+        <div class="filter-strip" id="stageFilterStrip"></div>
+
+        <div class="stage-scroll">
+          <div class="blind-grid" id="blindboxGrid"></div>
+          <div id="emptyStageHint" class="ngl-card hidden" style="text-align:center;">
+            <div class="ngl-card-body" style="padding:28px 16px;">
+              <div style="font-size:36px; margin-bottom:8px;">🫧</div>
+              <h3 style="font-size:16px; font-weight:900; margin-bottom:6px;">箱子里暂时还是空的</h3>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">点右上角「🔗 发链接」甩进群里，大家填完点 🔄 就能拆盲盒啦</p>
+              <button class="btn btn-sm btn-grad" id="emptyCopyBtn">📋 复制吐槽链接</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 大拇指吸底区 -->
+        <div class="thumb-dock">
+          <button class="btn btn-yellow btn-full" id="randomPickBtn">🎲 随机盲抽一张翻牌</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== 视图 6：全屏 9:16 NGL 质感翻牌审判页（操作全沉底） ===== -->
+  <div class="full-judge" id="fullJudgeView">
+    <div class="judge-shell">
+      <div class="judge-nav">
+        <button class="icon-btn" id="closeJudgeBtn">← 返回</button>
+        <span style="font-family:ui-monospace,monospace; font-size:15px; font-weight:900;" id="judgeCardNum">#01</span>
+        <button class="icon-btn" id="judgeMoreBtn">···</button>
+        <div class="more-menu hidden" id="judgeMoreMenu">
+          <button id="menuSoundBtn">🔊 音效：开</button>
+          <button class="danger" id="menuDeleteBtn">🗑️ 删除此条（合规）</button>
+        </div>
+      </div>
+
+      <!-- NGL 渐变头可截图海报卡 -->
+      <div class="judge-poster">
+        <div id="judgeStamp"></div>
+        <div class="judge-poster-head">
+          <span id="judgeScenarioTag">🔥 匿名吐槽来信</span>
+          <span style="opacity:0.9; font-size:12px;">匿名盲盒</span>
+        </div>
+        <div class="judge-poster-body">
+          <div class="judge-big-text" id="judgeContent"></div>
+          <div class="judge-author">—— 🎭 <span id="judgeAlias" style="color:var(--ink);"></span></div>
+          <div class="reveal-seal-bar" id="revealSealBar"></div>
+        </div>
+      </div>
+
+      <!-- 大拇指底部操作区 -->
+      <div class="judge-bottom-dock">
+        <div class="timer-bar">
+          <div class="timer-head">
+            <div style="display:flex; align-items:baseline; gap:8px;">
+              <span style="font-size:12.5px; font-weight:800; color:var(--muted);">⏱️ 嘴硬辩解倒计时</span>
+              <span class="timer-sec" id="timerDisplay">30s</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="icon-btn" id="timerStartBtn" style="background:var(--yellow); height:30px;">开始</button>
+              <button class="icon-btn" id="timerResetBtn" style="height:30px;">重置</button>
+            </div>
+          </div>
+          <div class="timer-track">
+            <div class="timer-fill" id="timerFill"></div>
+          </div>
+        </div>
+
+        <div class="verdict-row">
+          <button class="btn btn-mint" id="forgiveBtn">😇 放过他</button>
+          <button class="btn btn-orange" id="punishBtn">🔥 现场处刑</button>
+        </div>
+
+        <div class="penalty-drawer hidden" id="penaltyCard">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:13px; font-weight:900;">🎰 处刑自罚签</span>
+            <button class="icon-btn" id="rollPenaltyBtn" style="background:var(--orange); color:#fff; height:30px;">🔄 重抽</button>
+          </div>
+          <div class="penalty-val" id="penaltyRoller">正在抽签…</div>
+        </div>
+
+        <button class="btn btn-ink btn-full" id="nextRandomBtn" style="padding:13px;">🎲 抽下一张未拆盲盒 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ALIAS_POOL = [
+      '熬夜守灯人', '忍你很久的柠檬精', '敷面膜听播选手', '清净电台铁粉',
+      '嘴硬观察员', '路过的清醒派', '带薪吃瓜群众', '半夜不睡选手',
+      '前排安静挂机人', '一眼看穿你的人', '体面拆台专家', '偷偷记小本本的人'
+    ];
+
+    // 仅用于激发联想的短词组池（绝不篡改箱主固定的 4 个情景分类！）
+    const INSPIRE_HINT_POOL = [
+      '忘词硬撑 · 突然冷场 · 喊人救场',
+      '嘴硬找补 · 故意斗嘴 · 玻璃心装淡定',
+      '说五分钟结果半小时 · 熬夜不关灯 · 敷干面膜',
+      '嘴毒心软 · 偷偷暖心 · 表面高冷',
+      '唱歌跑调 · 社死现场 · 憋笑破功',
+      '回消息慢 · 乱花钱 · 迷惑操作',
+      '私下反差 · 嘴强王者 · 偷偷夸一句'
+    ];
+
+    const CREATE_PRESETS = {
+      host: {
+        title: '初之播间 · 一周年吐槽箱',
+        creator: '初之',
+        tags: ['😶 词穷卡壳', '😈 故意作人', '⏰ 拖堂下播', '💡 真心建议'],
+        penalties: [
+          '清唱两句你最不擅长的歌副歌',
+          '用深情播音腔朗诵一句离谱土味情话',
+          '现场模仿一句甄嬛传名台词',
+          '给公屏随机点名的一位朋友即兴夸夸 30 秒',
+          '老实交代今年最社死的一次直播翻车',
+          '答应公屏今天一个不过分的小要求'
+        ]
+      },
+      public: {
+        title: '朋友局 · 匿名吐槽箱',
+        creator: '匿名发起人',
+        tags: ['🙄 忍你好久', '💀 社死瞬间', '🎭 嘴硬反差', '💡 改命建议'],
+        penalties: [
+          '现场清唱两句指定歌曲',
+          '用深情语气读一段离谱土味语录',
+          '老实自曝一件今年最尴尬的小事',
+          '当场夸旁边人 30 秒不许卡壳',
+          '请大家喝奶茶或发个小红包',
+          '接受在场所有人一起提一个真心话问题'
+        ]
+      }
+    };
+
+    const DEFAULT_PENALTIES = CREATE_PRESETS.host.penalties;
+
+    const MY_BOXES_KEY = 'roastbox_my_boxes_v2';
+
+    const state = {
+      soundOn: true,
+      currentBox: null,
+      activeWordChips: [],
+      selectedWordIdx: 0,
+      inspireIdx: 0,
+      stageFilterTag: 'ALL',
+      currentAlias: ALIAS_POOL[0],
+      passcode: '',
+      roasts: [],
+      activeRoast: null,
+      timerSec: 30,
+      timerId: null
+    };
+
+    let audioCtx = null;
+    function playTone(freq, duration = 0.08, type = 'sine', vol = 0.07) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ===== 云端 Supabase 直连配置（纯静态 GitHub Pages 直接可用）=====
+    const SUPABASE_URL = 'https://oozsljoysblhaisdeygp.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_-W9reGQISevGAuiPyEB_sg_r1cGPCHU';
+    const BLOCKED_WORDS = ['去死', '傻逼', '操你', '妈的', '滚蛋', '废物', '骗钱', '诈骗', '加v', 'vx', 'qq号', '手机号', '裸聊', '赌博', '色情'];
+
+    function hasBlockedWord(text) {
+      const lower = String(text || '').toLowerCase();
+      return BLOCKED_WORDS.some((w) => lower.includes(w));
+    }
+
+    async function rpc(fnName, params) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY
+        },
+        body: JSON.stringify(params || {})
+      });
+      const json = await res.json();
+      if (!res.ok || !json || json.success !== true) {
+        throw new Error((json && json.message) || '云端请求失败，请检查网络后重试');
+      }
+      return json.data;
+    }
+
+    async function api(url, options = {}) {
+      const method = (options.method || 'GET').toUpperCase();
+      const body = options.body ? JSON.parse(options.body) : {};
+
+      if (method === 'POST' && url === '/api/boxes') {
+        if (hasBlockedWord((body.title || '') + ' ' + (body.creatorName || ''))) {
+          throw new Error('标题包含不合规词汇，请换个说法');
+        }
+        return rpc('create_roast_box', {
+          p_title: body.title,
+          p_creator: body.creatorName,
+          p_passcode: body.passcode,
+          p_scenarios: body.scenarios || [],
+          p_penalties: body.penalties || []
+        });
+      }
+
+      const mBox = url.match(/^\/api\/boxes\/([^/]+)$/);
+      if (mBox) {
+        const boxId = decodeURIComponent(mBox[1]);
+        if (method === 'GET') return rpc('get_box_public', { p_box_id: boxId });
+        if (method === 'DELETE') return rpc('delete_roast_box', { p_box_id: boxId, p_passcode: body.passcode });
+      }
+
+      const mOpen = url.match(/^\/api\/boxes\/([^/]+)\/open$/);
+      if (mOpen && method === 'POST') {
+        return rpc('open_roast_box', { p_box_id: decodeURIComponent(mOpen[1]), p_passcode: body.passcode });
+      }
+
+      const mSubmit = url.match(/^\/api\/boxes\/([^/]+)\/roasts$/);
+      if (mSubmit && method === 'POST') {
+        if (hasBlockedWord((body.content || '') + ' ' + (body.alias || '') + ' ' + (body.realName || ''))) {
+          throw new Error('为了保护播间合规，请换个更幽默温和的说法哦');
+        }
+        return rpc('submit_roast', {
+          p_box_id: decodeURIComponent(mSubmit[1]),
+          p_tag: body.scenarioTag || '🔥 匿名吐槽',
+          p_content: body.content,
+          p_alias: body.alias,
+          p_real_name: body.realName || ''
+        });
+      }
+
+      const mVerdict = url.match(/^\/api\/boxes\/([^/]+)\/roasts\/([^/]+)\/verdict$/);
+      if (mVerdict && method === 'POST') {
+        return rpc('judge_roast', {
+          p_box_id: decodeURIComponent(mVerdict[1]),
+          p_passcode: body.passcode,
+          p_roast_id: decodeURIComponent(mVerdict[2]),
+          p_verdict: body.verdict,
+          p_penalty: body.penaltyResult || ''
+        });
+      }
+
+      const mDelItem = url.match(/^\/api\/boxes\/([^/]+)\/roasts\/([^/]+)$/);
+      if (mDelItem && method === 'DELETE') {
+        return rpc('delete_roast_item', {
+          p_box_id: decodeURIComponent(mDelItem[1]),
+          p_passcode: body.passcode,
+          p_roast_id: decodeURIComponent(mDelItem[2])
+        });
+      }
+
+      throw new Error('未知接口：' + url);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('🔗 链接已复制，直接发出去就行'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      showToast(ok ? '🔗 链接已复制' : '请长按上方链接框手动全选复制');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function pickRandomAlias() {
+      return ALIAS_POOL[Math.floor(Math.random() * ALIAS_POOL.length)];
+    }
+
+    // 本机“我的吐槽箱”存取（记住自己建过的箱子和口令）
+    function getMyBoxes() {
+      try {
+        const list = JSON.parse(localStorage.getItem(MY_BOXES_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMyBox(entry) {
+      const list = getMyBoxes().filter((item) => item.id !== entry.id);
+      list.unshift(entry);
+      localStorage.setItem(MY_BOXES_KEY, JSON.stringify(list));
+    }
+
+    function removeMyBoxLocal(id) {
+      const list = getMyBoxes().filter((item) => item.id !== id);
+      localStorage.setItem(MY_BOXES_KEY, JSON.stringify(list));
+    }
+
+    function getParams() {
+      const sp = new URLSearchParams(window.location.search);
+      return { box: sp.get('box'), mode: sp.get('mode') };
+    }
+
+    function navigate(search) {
+      const url = search ? `${window.location.pathname}${search}` : window.location.pathname;
+      window.history.pushState({}, '', url);
+      route();
+    }
+
+    function hideAllViews() {
+      ['viewHome', 'viewCreate', 'viewMyBoxes', 'viewSubmit', 'viewOpen'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('fullJudgeView').classList.remove('open');
+      stopTimer();
+    }
+
+    function updateTopBar(mode) {
+      const topBar = document.getElementById('globalTopBar');
+      const backBtn = document.getElementById('topBackBtn');
+      const rightBtn = document.getElementById('topRightBtn');
+      const label = document.getElementById('topCenterLabel');
+      if (mode === 'submit') {
+        // 写吐槽页藏掉全局顶栏，防止路人点跑，专心写完再裂变
+        topBar.classList.add('hidden');
+        return;
+      }
+      topBar.classList.remove('hidden');
+      if (mode === 'home') {
+        backBtn.classList.add('hidden');
+        rightBtn.classList.add('hidden');
+        label.textContent = '👀 匿名吐槽盲盒机';
+      } else {
+        backBtn.classList.remove('hidden');
+        rightBtn.classList.remove('hidden');
+        label.textContent = '';
+      }
+    }
+
+    // ===== 1. 极简首页 =====
+    function loadHomeView() {
+      hideAllViews();
+      updateTopBar('home');
+      document.getElementById('viewHome').classList.remove('hidden');
+      const count = getMyBoxes().length;
+      document.getElementById('homeMyCount').textContent = count > 0 ? `(${count})` : '';
+    }
+
+    // ===== 2. 极简建盒页 =====
+    function fillCreatePreset(type) {
+      const p = CREATE_PRESETS[type];
+      document.getElementById('cTitle').value = p.title;
+      document.getElementById('cCreator').value = p.creator;
+      document.getElementById('cPenalties').value = p.penalties.join('\n');
+      const wrap = document.getElementById('shortTagInputs');
+      wrap.innerHTML = p.tags.map((t, i) => `
+        <input type="text" class="short-tag-input" value="${escapeHtml(t)}" placeholder="短词 ${i + 1}" maxlength="12" style="padding:9px 10px; font-size:13.5px; font-weight:700;" />
+      `).join('');
+    }
+
+    function loadCreateView() {
+      hideAllViews();
+      updateTopBar('create');
+      document.getElementById('viewCreate').classList.remove('hidden');
+      document.getElementById('createFormCard').classList.remove('hidden');
+      document.getElementById('createdResultCard').classList.add('hidden');
+      if (!document.getElementById('cTitle').value) fillCreatePreset('host');
+    }
+
+    // ===== 3. 我的吐槽箱列表（支持查看与删除） =====
+    async function loadMyBoxesView() {
+      hideAllViews();
+      updateTopBar('my');
+      document.getElementById('viewMyBoxes').classList.remove('hidden');
+
+      const listEl = document.getElementById('myBoxesList');
+      const localList = getMyBoxes();
+
+      // 默认把初之一周年示例箱作为体验入口展示（如果没有任何自建箱子，方便直接点开玩）
+      if (localList.length === 0) {
+        listEl.innerHTML = `
+          <div class="ngl-card" style="text-align:center; margin-top:20px;">
+            <div class="ngl-card-body" style="padding:28px 18px;">
+              <div style="font-size:40px; margin-bottom:8px;">📭</div>
+              <div style="font-size:17px; font-weight:900; margin-bottom:6px;">你还没有建自己的吐槽箱</div>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">点下面按钮 10 秒建一个，建完就会出现在这里，随时打开看吐槽或删掉。</p>
+              <button class="btn btn-sm btn-yellow" onclick="window.__goOpenDemo()">👀 先看初之一周年示例箱</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = '<p style="text-align:center; font-size:13px; color:var(--muted); padding:20px;">同步箱子状态中…</p>';
+
+      const enriched = await Promise.all(localList.map(async (item) => {
+        try {
+          const data = await api(`/api/boxes/${encodeURIComponent(item.id)}`);
+          return { ...item, exists: true, roastCount: data.box.roastCount, title: data.box.title };
+        } catch {
+          return { ...item, exists: false, roastCount: 0 };
+        }
+      }));
+
+      listEl.innerHTML = enriched.map((b) => {
+        if (!b.exists) {
+          return `
+            <div class="my-box-card" style="opacity:0.65;">
+              <div class="my-box-top">
+                <div class="my-box-title">${escapeHtml(b.title)}（已失效）</div>
+                <button class="trash-btn" onclick="window.__removeStale('${b.id}')" title="移除记录">🗑️</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="my-box-card">
+            <div class="my-box-top">
+              <div class="my-box-title">${escapeHtml(b.title)}</div>
+              <span class="count-pill">🎁 ${b.roastCount} 条</span>
+            </div>
+            <div class="my-box-actions">
+              <button class="btn btn-sm btn-mint" style="flex:1;" onclick="window.__openMyBox('${b.id}')">📦 打开看吐槽</button>
+              <button class="btn btn-sm btn-yellow" onclick="window.__copyMyLink('${b.id}')">🔗 复制链接</button>
+              <button class="trash-btn" onclick="window.__deleteMyBox('${b.id}')" title="删除这个箱子">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.__goOpenDemo = () => {
+      sessionStorage.setItem('roastbox_pass_chuzhi-1st', '1211');
+      navigate('?box=chuzhi-1st&mode=open');
+    };
+
+    window.__openMyBox = (id) => {
+      const found = getMyBoxes().find((b) => b.id === id);
+      if (found && found.passcode) {
+        sessionStorage.setItem(`roastbox_pass_${id}`, found.passcode);
+      }
+      navigate(`?box=${encodeURIComponent(id)}&mode=open`);
+    };
+
+    window.__copyMyLink = (id) => {
+      copyText(`${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(id)}`);
+    };
+
+    window.__removeStale = (id) => {
+      removeMyBoxLocal(id);
+      loadMyBoxesView();
+      showToast('已清除失效记录');
+    };
+
+    window.__deleteMyBox = async (id) => {
+      const found = getMyBoxes().find((b) => b.id === id);
+      if (!window.confirm(`确定彻底删除「${found ? found.title : '这个吐槽箱'}」以及里面的所有吐槽吗？删了没法恢复哦。`)) {
+        return;
+      }
+      const passcode = (found && found.passcode) || window.prompt('请输入该吐槽箱的开箱口令以确认删除：');
+      if (!passcode) return;
+      try {
+        await api(`/api/boxes/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          body: JSON.stringify({ passcode })
+        });
+        removeMyBoxLocal(id);
+        sessionStorage.removeItem(`roastbox_pass_${id}`);
+        playTone(320, 0.12);
+        showToast('🗑️ 吐槽箱已删除');
+        loadMyBoxesView();
+      } catch (e) {
+        showToast(e.message);
+      }
+    };
+
+    // ===== 4. 写吐槽页（短词组 + 骰子换词 + 草稿缓存） =====
+    async function loadSubmitView(boxId) {
+      hideAllViews();
+      updateTopBar('submit');
+      document.getElementById('viewSubmit').classList.remove('hidden');
+      document.getElementById('submitFormArea').classList.remove('hidden');
+      document.getElementById('submitDoneArea').classList.add('hidden');
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(boxId)}`);
+        const box = data.box;
+        state.currentBox = box;
+        state.activeWordChips = (box.scenarios || []).map((s) => s.tag).filter(Boolean);
+        if (state.activeWordChips.length === 0) {
+          state.activeWordChips = ['🙄 忍你好久', '💀 社死瞬间', '🎭 嘴硬反差', '💡 真心建议'];
+        }
+        state.selectedWordIdx = 0;
+        state.currentAlias = pickRandomAlias();
+
+        document.getElementById('submitBoxTitle').textContent = box.title;
+        document.getElementById('submitCreatorName').textContent = box.creatorName;
+        document.getElementById('submitBoxCount').textContent = `已塞 ${box.roastCount} 条`;
+        document.getElementById('aliasText').textContent = state.currentAlias;
+
+        // 恢复草稿防误关，真实昵称默认收起保持匿名安全感
+        const draft = localStorage.getItem(`roast_draft_${boxId}`) || '';
+        document.getElementById('roastTextarea').value = draft;
+        document.getElementById('charCount').textContent = draft.length;
+        document.getElementById('realNameInput').value = '';
+        document.getElementById('realNameWrap').classList.add('hidden');
+        document.getElementById('realNameArrow').textContent = '选填';
+
+        renderWordChips();
+        renderInspireHint();
+      } catch (e) {
+        showToast(e.message);
+        navigate('');
+      }
+    }
+
+    function renderWordChips() {
+      const wrap = document.getElementById('submitWordChips');
+      wrap.innerHTML = state.activeWordChips.map((word, idx) => `
+        <button type="button" class="tag-chip ${idx === state.selectedWordIdx ? 'active' : ''}" data-idx="${idx}">
+          ${escapeHtml(word)}
+        </button>
+      `).join('');
+
+      wrap.querySelectorAll('.tag-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedWordIdx = Number(btn.dataset.idx);
+          playTone(500, 0.05);
+          renderWordChips();
+        });
+      });
+    }
+
+    function renderInspireHint() {
+      const hint = INSPIRE_HINT_POOL[state.inspireIdx % INSPIRE_HINT_POOL.length];
+      document.getElementById('roastTextarea').placeholder = `💡 比如：${hint} 👀`;
+    }
+
+    // ===== 5. 开箱台 =====
+    async function loadOpenView(boxId) {
+      hideAllViews();
+      updateTopBar('open');
+      document.getElementById('viewOpen').classList.remove('hidden');
+      document.getElementById('unlockPanel').classList.remove('hidden');
+      document.getElementById('stagePanel').classList.add('hidden');
+
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(boxId)}`);
+        state.currentBox = data.box;
+        document.getElementById('unlockBoxTitle').textContent = data.box.title;
+        document.getElementById('unlockHint').textContent =
+          boxId === 'chuzhi-1st' ? '初之示例箱口令：1211' : '输入建箱时设置的开箱口令';
+
+        const localBox = getMyBoxes().find((b) => b.id === boxId);
+        const cached = sessionStorage.getItem(`roastbox_pass_${boxId}`) || (localBox && localBox.passcode) || '';
+        if (cached) {
+          document.getElementById('unlockPassInput').value = cached;
+          await tryUnlock(boxId, cached, true);
+        } else {
+          document.getElementById('unlockPassInput').value = '';
+        }
+      } catch (e) {
+        showToast(e.message);
+        navigate('');
+      }
+    }
+
+    async function tryUnlock(boxId, passcode, silent = false) {
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(boxId)}/open`, {
+          method: 'POST',
+          body: JSON.stringify({ passcode })
+        });
+        state.passcode = passcode;
+        state.currentBox = data.box;
+        state.roasts = data.roasts || [];
+        state.stageFilterTag = 'ALL';
+        sessionStorage.setItem(`roastbox_pass_${boxId}`, passcode);
+
+        document.getElementById('unlockPanel').classList.add('hidden');
+        document.getElementById('stagePanel').classList.remove('hidden');
+        document.getElementById('stageBoxTitle').textContent = data.box.title;
+        renderStageGrid();
+        if (!silent) {
+          playTone(680, 0.09);
+          showToast('🔓 开箱台已解锁');
+        }
+      } catch (e) {
+        sessionStorage.removeItem(`roastbox_pass_${boxId}`);
+        if (!silent) showToast(e.message);
+      }
+    }
+
+    function renderStageFilters() {
+      const strip = document.getElementById('stageFilterStrip');
+      const box = state.currentBox;
+      const definedTags = (box && box.scenarios ? box.scenarios.map((s) => s.tag) : []);
+      const counts = {};
+      state.roasts.forEach((r) => {
+        counts[r.scenarioTag] = (counts[r.scenarioTag] || 0) + 1;
+      });
+      const allTags = [...definedTags];
+      Object.keys(counts).forEach((t) => {
+        if (!allTags.includes(t)) allTags.push(t);
+      });
+
+      const items = [{ tag: 'ALL', label: `全部 (${state.roasts.length})` }]
+        .concat(allTags.map((t) => ({ tag: t, label: `${t} (${counts[t] || 0})` })));
+
+      strip.innerHTML = items.map((it) => `
+        <button type="button" class="filter-pill ${state.stageFilterTag === it.tag ? 'active' : ''}" data-tag="${escapeHtml(it.tag)}">
+          ${escapeHtml(it.label)}
+        </button>
+      `).join('');
+
+      strip.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.stageFilterTag = btn.dataset.tag;
+          playTone(500, 0.04);
+          renderStageGrid();
+        });
+      });
+    }
+
+    function renderStageGrid() {
+      const roasts = state.roasts;
+      document.getElementById('statPending').textContent = roasts.filter((r) => r.verdict === 'pending').length;
+      document.getElementById('statForgive').textContent = roasts.filter((r) => r.verdict === 'forgive').length;
+      document.getElementById('statPunish').textContent = roasts.filter((r) => r.verdict === 'punish').length;
+      renderStageFilters();
+
+      const visibleRoasts = state.stageFilterTag === 'ALL'
+        ? roasts
+        : roasts.filter((r) => r.scenarioTag === state.stageFilterTag);
+
+      const grid = document.getElementById('blindboxGrid');
+      const emptyEl = document.getElementById('emptyStageHint');
+
+      if (visibleRoasts.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      grid.innerHTML = visibleRoasts.map((r) => {
+        const idx = roasts.findIndex((item) => item.id === r.id);
+        const num = String(idx + 1).padStart(2, '0');
+        const st = r.verdict === 'forgive' ? '😇 放过' : (r.verdict === 'punish' ? '🔥 处刑' : '🎁 未拆');
+        const mid = r.verdict === 'pending'
+          ? '点我翻牌 👀'
+          : escapeHtml(r.content.length > 22 ? r.content.slice(0, 22) + '…' : r.content);
+        return `
+          <div class="blind-tile status-${r.verdict}" data-rid="${r.id}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-family:ui-monospace,monospace; font-size:13px; font-weight:900;">#${num}</span>
+                <span style="font-size:11px; font-weight:800; background:var(--white); border:1.5px solid var(--ink); padding:1px 7px; border-radius:999px;">${st}</span>
+              </div>
+              <span class="tile-tag">${escapeHtml(r.scenarioTag)}</span>
+              <div class="tile-preview">${mid}</div>
+            </div>
+            <div style="font-size:11.5px; font-weight:700; color:var(--muted);">🎭 ${escapeHtml(r.alias)}</div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.blind-tile').forEach((tile) => {
+        tile.addEventListener('click', () => {
+          const r = state.roasts.find((item) => item.id === tile.dataset.rid);
+          if (r) openFullJudge(r);
+        });
+      });
+    }
+
+    // ===== 6. 全屏 9:16 翻牌审判页 =====
+    function openFullJudge(roast) {
+      stopTimer();
+      state.activeRoast = roast;
+      const idx = state.roasts.findIndex((r) => r.id === roast.id);
+      document.getElementById('judgeCardNum').textContent = `#${String(idx + 1).padStart(2, '0')}`;
+      document.getElementById('judgeScenarioTag').textContent = roast.scenarioTag || '🔥 匿名吐槽';
+      document.getElementById('judgeContent').textContent = roast.content;
+      document.getElementById('judgeAlias').textContent = roast.alias;
+      document.getElementById('judgeMoreMenu').classList.add('hidden');
+
+      resetTimerUI();
+      renderJudgeVerdict(roast);
+      renderRevealSeal(roast, false);
+
+      document.getElementById('fullJudgeView').classList.add('open');
+      playTone(500, 0.07, 'triangle');
+      setTimeout(() => playTone(760, 0.1, 'triangle'), 65);
+    }
+
+    function renderRevealSeal(roast, isRevealed) {
+      const bar = document.getElementById('revealSealBar');
+      if (!isRevealed) {
+        bar.innerHTML = `<button type="button" class="seal-btn" id="tearSealBtn">🔒 猜猜是谁？点此揭晓真实昵称 👀</button>`;
+        bar.querySelector('#tearSealBtn').addEventListener('click', () => {
+          playTone(580, 0.08, 'triangle');
+          setTimeout(() => playTone(880, 0.14, 'triangle'), 70);
+          renderRevealSeal(roast, true);
+        });
+        return;
+      }
+      if (roast.realName && roast.realName.trim()) {
+        bar.innerHTML = `<div class="seal-revealed">🎉 破案啦！真实昵称：${escapeHtml(roast.realName)}</div>`;
+      } else {
+        bar.innerHTML = `<div class="seal-revealed" style="background:var(--bg); color:var(--muted);">👻 对方没留昵称，深藏功与名！</div>`;
+      }
+    }
+
+    function renderJudgeVerdict(roast) {
+      const stampEl = document.getElementById('judgeStamp');
+      const penaltyCard = document.getElementById('penaltyCard');
+      const roller = document.getElementById('penaltyRoller');
+
+      if (roast.verdict === 'forgive') {
+        stampEl.innerHTML = '<div class="big-stamp forgive">😇 今日赦免</div>';
+        penaltyCard.classList.add('hidden');
+      } else if (roast.verdict === 'punish') {
+        stampEl.innerHTML = '<div class="big-stamp punish">🔥 公开处刑</div>';
+        penaltyCard.classList.remove('hidden');
+        roller.textContent = roast.penaltyResult || '点右上角抽签，看看怎么受刑';
+      } else {
+        stampEl.innerHTML = '';
+        penaltyCard.classList.add('hidden');
+      }
+    }
+
+    function resetTimerUI() {
+      stopTimer();
+      state.timerSec = 30;
+      const disp = document.getElementById('timerDisplay');
+      const fill = document.getElementById('timerFill');
+      disp.textContent = '30s';
+      disp.classList.remove('urgent');
+      fill.style.width = '100%';
+      fill.classList.remove('urgent');
+      document.getElementById('timerStartBtn').textContent = '开始';
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerStartBtn');
+      const disp = document.getElementById('timerDisplay');
+      const fill = document.getElementById('timerFill');
+      if (state.timerId) {
+        stopTimer();
+        btn.textContent = '继续';
+        return;
+      }
+      if (state.timerSec <= 0) state.timerSec = 30;
+      btn.textContent = '暂停';
+      state.timerId = setInterval(() => {
+        state.timerSec -= 1;
+        disp.textContent = `${state.timerSec}s`;
+        fill.style.width = `${Math.max(0, (state.timerSec / 30) * 100)}%`;
+        if (state.timerSec <= 5 && state.timerSec > 0) {
+          disp.classList.add('urgent');
+          fill.classList.add('urgent');
+          playTone(880, 0.05, 'square', 0.04);
+        }
+        if (state.timerSec <= 0) {
+          stopTimer();
+          disp.textContent = '到点!';
+          btn.textContent = '重来';
+          playTone(280, 0.25, 'sawtooth', 0.07);
+          showToast('⏱️ 30 秒到点，公屏直接判！');
+        }
+      }, 1000);
+    }
+
+    async function saveVerdict(verdict, penaltyResult = '') {
+      if (!state.activeRoast || !state.currentBox) return;
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(state.currentBox.id)}/roasts/${encodeURIComponent(state.activeRoast.id)}/verdict`, {
+          method: 'POST',
+          body: JSON.stringify({ passcode: state.passcode, verdict, penaltyResult })
+        });
+        Object.assign(state.activeRoast, data.roast);
+        renderJudgeVerdict(state.activeRoast);
+        renderStageGrid();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function rollPenalty() {
+      const list = (state.currentBox && state.currentBox.penalties) || DEFAULT_PENALTIES;
+      const roller = document.getElementById('penaltyRoller');
+      const btn = document.getElementById('rollPenaltyBtn');
+      btn.disabled = true;
+      let steps = 0;
+      const maxSteps = 16;
+      const interval = setInterval(() => {
+        roller.textContent = list[Math.floor(Math.random() * list.length)];
+        playTone(420 + steps * 22, 0.04, 'sine', 0.04);
+        steps += 1;
+        if (steps >= maxSteps) {
+          clearInterval(interval);
+          btn.disabled = false;
+          const finalItem = list[Math.floor(Math.random() * list.length)];
+          roller.textContent = `🎯 ${finalItem}`;
+          playTone(760, 0.16, 'triangle', 0.08);
+          saveVerdict('punish', finalItem);
+        }
+      }, 75);
+    }
+
+    function pickRandomPending() {
+      const pool = state.stageFilterTag === 'ALL'
+        ? state.roasts
+        : state.roasts.filter((r) => r.scenarioTag === state.stageFilterTag);
+      const pending = pool.filter((r) => r.verdict === 'pending');
+      if (pending.length === 0) {
+        showToast('🎉 当前分类未拆盲盒全开完啦，切换“全部”或点 🔄 刷新');
+        return;
+      }
+      openFullJudge(pending[Math.floor(Math.random() * pending.length)]);
+    }
+
+    function route() {
+      const { box, mode } = getParams();
+      if (box) {
+        if (mode === 'open') loadOpenView(box);
+        else loadSubmitView(box);
+        return;
+      }
+      if (mode === 'create') loadCreateView();
+      else if (mode === 'my') loadMyBoxesView();
+      else loadHomeView();
+    }
+
+    // ===== 全局与各页事件绑定 =====
+    document.getElementById('topBackBtn').addEventListener('click', () => navigate(''));
+    document.getElementById('topRightBtn').addEventListener('click', () => navigate('?mode=my'));
+
+    document.getElementById('homeCreateBtn').addEventListener('click', () => navigate('?mode=create'));
+    document.getElementById('homeMyBoxesBtn').addEventListener('click', () => navigate('?mode=my'));
+    document.getElementById('homeDemoBtn').addEventListener('click', () => navigate('?box=chuzhi-1st'));
+
+    document.getElementById('presetHostBtn').addEventListener('click', () => {
+      fillCreatePreset('host');
+      showToast('🎙️ 已填入播间短词');
+    });
+    document.getElementById('presetPublicBtn').addEventListener('click', () => {
+      fillCreatePreset('public');
+      showToast('👯 已填入朋友互吐词');
+    });
+
+    document.getElementById('createBoxForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const oldText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ 正在生成箱子…';
+
+      const title = document.getElementById('cTitle').value.trim();
+      const creatorName = document.getElementById('cCreator').value.trim() || '匿名发起人';
+      const passcode = document.getElementById('cPasscode').value.trim();
+      const tags = Array.from(document.querySelectorAll('.short-tag-input'))
+        .map((el) => el.value.trim())
+        .filter(Boolean);
+      const penalties = document.getElementById('cPenalties').value
+        .split('\n').map((s) => s.trim()).filter(Boolean);
+
+      try {
+        const data = await api('/api/boxes', {
+          method: 'POST',
+          body: JSON.stringify({
+            title,
+            creatorName,
+            passcode,
+            scenarios: tags.map((t) => ({ tag: t, prompt: t })),
+            penalties: penalties.length >= 2 ? penalties : DEFAULT_PENALTIES
+          })
+        });
+
+        saveMyBox({ id: data.box.id, title: data.box.title, passcode, createdAt: data.box.createdAt });
+        sessionStorage.setItem(`roastbox_pass_${data.box.id}`, passcode);
+
+        const base = `${window.location.origin}${window.location.pathname}`;
+        const submitUrl = `${base}?box=${encodeURIComponent(data.box.id)}`;
+        document.getElementById('shareSubmitUrl').value = submitUrl;
+        document.getElementById('copySubmitUrlBtn').onclick = () => copyText(submitUrl);
+        document.getElementById('visitSubmitUrlBtn').onclick = () => navigate(`?box=${encodeURIComponent(data.box.id)}`);
+        document.getElementById('visitOpenUrlBtn').onclick = () => navigate(`?box=${encodeURIComponent(data.box.id)}&mode=open`);
+
+        document.getElementById('createFormCard').classList.add('hidden');
+        document.getElementById('createdResultCard').classList.remove('hidden');
+        playTone(680, 0.14);
+        showToast('🎉 吐槽箱已建好！');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldText;
+      }
+    });
+
+    document.getElementById('togglePenaltyEditBtn').addEventListener('click', () => {
+      const hidden = document.getElementById('penaltyEditWrap').classList.toggle('hidden');
+      document.getElementById('penaltyEditArrow').textContent = hidden ? '展开' : '收起';
+    });
+
+    document.getElementById('myCreateNewBtn').addEventListener('click', () => navigate('?mode=create'));
+    document.getElementById('openImportDrawerBtn').addEventListener('click', () => {
+      document.getElementById('importBoxDrawer').classList.toggle('hidden');
+    });
+    document.getElementById('cancelImportBtn').addEventListener('click', () => {
+      document.getElementById('importBoxDrawer').classList.add('hidden');
+    });
+    document.getElementById('confirmImportBtn').addEventListener('click', async () => {
+      const raw = document.getElementById('importUrlInput').value.trim();
+      const passcode = document.getElementById('importPassInput').value.trim();
+      if (!raw || !passcode) return showToast('请把链接/ID 和口令都填上');
+      let boxId = raw;
+      try {
+        if (raw.includes('http') || raw.includes('?')) {
+          const u = new URL(raw, window.location.origin);
+          boxId = u.searchParams.get('box') || raw;
+        }
+      } catch {}
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(boxId)}/open`, {
+          method: 'POST',
+          body: JSON.stringify({ passcode })
+        });
+        saveMyBox({ id: data.box.id, title: data.box.title, passcode, createdAt: data.box.createdAt });
+        sessionStorage.setItem(`roastbox_pass_${data.box.id}`, passcode);
+        document.getElementById('importUrlInput').value = '';
+        document.getElementById('importPassInput').value = '';
+        document.getElementById('importBoxDrawer').classList.add('hidden');
+        playTone(680, 0.12);
+        showToast('🔑 导入成功，已加进你的列表');
+        loadMyBoxesView();
+      } catch (e) {
+        showToast(e.message);
+      }
+    });
+
+    document.getElementById('toggleRealNameBtn').addEventListener('click', () => {
+      const hidden = document.getElementById('realNameWrap').classList.toggle('hidden');
+      document.getElementById('realNameArrow').textContent = hidden ? '选填' : '收起';
+      if (!hidden) document.getElementById('realNameInput').focus();
+    });
+
+    // 写吐槽页交互
+    document.getElementById('roastTextarea').addEventListener('input', (e) => {
+      document.getElementById('charCount').textContent = e.target.value.length;
+      if (state.currentBox) {
+        localStorage.setItem(`roast_draft_${state.currentBox.id}`, e.target.value);
+      }
+    });
+
+    document.getElementById('rollInspireBtn').addEventListener('click', () => {
+      state.inspireIdx += 1;
+      playTone(600, 0.05);
+      renderInspireHint();
+    });
+
+    document.getElementById('rollAliasBtn').addEventListener('click', () => {
+      state.currentAlias = pickRandomAlias();
+      document.getElementById('aliasText').textContent = state.currentAlias;
+      playTone(540, 0.05);
+    });
+
+    document.getElementById('submitRoastBtn').addEventListener('click', async () => {
+      if (!state.currentBox) return;
+      const content = document.getElementById('roastTextarea').value.trim();
+      const realName = document.getElementById('realNameInput').value.trim();
+      const tag = state.activeWordChips[state.selectedWordIdx] || '🔥 匿名吐槽';
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(state.currentBox.id)}/roasts`, {
+          method: 'POST',
+          body: JSON.stringify({
+            scenarioTag: tag,
+            prompt: tag,
+            content,
+            alias: state.currentAlias,
+            realName
+          })
+        });
+        localStorage.removeItem(`roast_draft_${state.currentBox.id}`);
+        document.getElementById('submitBoxCount').textContent = `已塞 ${data.roastCount} 条`;
+        document.getElementById('submitFormArea').classList.add('hidden');
+        document.getElementById('submitDoneArea').classList.remove('hidden');
+        playTone(620, 0.08);
+        setTimeout(() => playTone(860, 0.14), 75);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('submitAnotherBtn').addEventListener('click', () => {
+      document.getElementById('roastTextarea').value = '';
+      document.getElementById('charCount').textContent = '0';
+      document.getElementById('realNameInput').value = '';
+      document.getElementById('realNameWrap').classList.add('hidden');
+      document.getElementById('realNameArrow').textContent = '选填';
+      state.currentAlias = pickRandomAlias();
+      document.getElementById('aliasText').textContent = state.currentAlias;
+      document.getElementById('submitDoneArea').classList.add('hidden');
+      document.getElementById('submitFormArea').classList.remove('hidden');
+    });
+
+    document.getElementById('makeOwnBoxBtn').addEventListener('click', () => navigate('?mode=create'));
+    document.getElementById('copyCurrentLinkBtn').addEventListener('click', () => {
+      if (!state.currentBox) return;
+      copyText(`${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(state.currentBox.id)}`);
+    });
+    document.getElementById('switchToOpenBtn').addEventListener('click', () => {
+      if (state.currentBox) navigate(`?box=${encodeURIComponent(state.currentBox.id)}&mode=open`);
+    });
+
+    // 开箱台交互
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      const { box } = getParams();
+      const pass = document.getElementById('unlockPassInput').value.trim();
+      if (!pass) return showToast('请输入开箱口令');
+      tryUnlock(box, pass);
+    });
+    document.getElementById('unlockPassInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+    });
+    document.getElementById('backToSubmitBtn').addEventListener('click', () => {
+      const { box } = getParams();
+      if (box) navigate(`?box=${encodeURIComponent(box)}`);
+    });
+    document.getElementById('refreshStageBtn').addEventListener('click', () => {
+      if (state.currentBox && state.passcode) tryUnlock(state.currentBox.id, state.passcode, false);
+    });
+    const copyStageLink = () => {
+      if (!state.currentBox) return;
+      copyText(`${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(state.currentBox.id)}`);
+    };
+    document.getElementById('copyStageShareBtn').addEventListener('click', copyStageLink);
+    document.getElementById('emptyCopyBtn').addEventListener('click', copyStageLink);
+    document.getElementById('randomPickBtn').addEventListener('click', pickRandomPending);
+
+    // 全屏审判页交互
+    document.getElementById('closeJudgeBtn').addEventListener('click', () => {
+      stopTimer();
+      document.getElementById('fullJudgeView').classList.remove('open');
+    });
+    document.getElementById('judgeMoreBtn').addEventListener('click', () => {
+      document.getElementById('judgeMoreMenu').classList.toggle('hidden');
+    });
+    document.getElementById('menuSoundBtn').addEventListener('click', (e) => {
+      state.soundOn = !state.soundOn;
+      e.target.textContent = state.soundOn ? '🔊 音效：开' : '🔇 音效：关';
+      document.getElementById('judgeMoreMenu').classList.add('hidden');
+    });
+    document.getElementById('menuDeleteBtn').addEventListener('click', async () => {
+      document.getElementById('judgeMoreMenu').classList.add('hidden');
+      if (!state.activeRoast || !state.currentBox) return;
+      if (!window.confirm('确定从播间盲盒里永久移除这条吐槽吗？')) return;
+      try {
+        await api(`/api/boxes/${encodeURIComponent(state.currentBox.id)}/roasts/${encodeURIComponent(state.activeRoast.id)}`, {
+          method: 'DELETE',
+          body: JSON.stringify({ passcode: state.passcode })
+        });
+        state.roasts = state.roasts.filter((r) => r.id !== state.activeRoast.id);
+        stopTimer();
+        document.getElementById('fullJudgeView').classList.remove('open');
+        renderStageGrid();
+        showToast('🗑️ 已屏蔽移除');
+      } catch (e) {
+        showToast(e.message);
+      }
+    });
+    document.getElementById('timerStartBtn').addEventListener('click', toggleTimer);
+    document.getElementById('timerResetBtn').addEventListener('click', resetTimerUI);
+    document.getElementById('forgiveBtn').addEventListener('click', () => {
+      stopTimer();
+      playTone(600, 0.1, 'sine');
+      setTimeout(() => playTone(820, 0.14, 'sine'), 80);
+      saveVerdict('forgive', '');
+      showToast('😇 今日赦免！');
+    });
+    document.getElementById('punishBtn').addEventListener('click', () => {
+      stopTimer();
+      playTone(260, 0.15, 'sawtooth', 0.07);
+      const existing = state.activeRoast ? state.activeRoast.penaltyResult : '';
+      saveVerdict('punish', existing).then(() => {
+        if (!existing) {
+          setTimeout(() => rollPenalty(), 260);
+        }
+      });
+      showToast('🔥 公开处刑！自动开抽自罚签');
+    });
+    document.getElementById('rollPenaltyBtn').addEventListener('click', rollPenalty);
+    document.getElementById('nextRandomBtn').addEventListener('click', pickRandomPending);
+
+    window.addEventListener('popstate', route);
+    fillCreatePreset('host');
+    route();
+  </script>
+</body>
+</html>
