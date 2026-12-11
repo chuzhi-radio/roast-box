@@ -794,7 +794,7 @@
 
     .big-stamp {
       position: absolute;
-      top: 56px;
+      bottom: 58px;
       right: 16px;
       padding: 5px 12px;
       border: 3px solid var(--ink);
@@ -805,6 +805,7 @@
       transform: rotate(-12deg);
       box-shadow: 3px 3px 0 var(--ink);
       animation: stampIn 0.2s ease-out;
+      pointer-events: none;
     }
     .big-stamp.forgive { background: var(--mint); color: var(--ink); }
     .big-stamp.punish { background: var(--orange); color: #fff; }
@@ -895,11 +896,26 @@
       margin: 6px 0 8px;
     }
 
+    .owner-key-box {
+      background: var(--yellow-soft);
+      border: 2px dashed var(--ink);
+      border-radius: 16px;
+      padding: 12px;
+      margin: 14px 0;
+    }
+
+    .my-box-subactions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 28px;
-      transform: translateX(-50%) translateY(16px);
+      top: 18px;
+      transform: translateX(-50%) translateY(-16px);
       background: var(--ink);
       color: var(--yellow);
       border: 2px solid var(--yellow);
@@ -931,15 +947,12 @@
       <div class="home-hero">
         <div class="mascot-bubble">😈</div>
         <h1 class="home-headline">敢不敢听听<br />大家背地里怎么吐槽你？👀</h1>
-        <p class="home-sub">发一条链接出去，大家免登录匿名塞盲盒，你凭口令现场翻牌受刑 🔥</p>
+        <p class="home-sub">发一条链接出去，大家免登录匿名塞盲盒，你点专属链接现场翻牌 🔥</p>
       </div>
 
       <div class="thumb-dock">
         <button class="btn btn-grad btn-full" id="homeCreateBtn">✨ 生成我的吐槽箱</button>
         <button class="btn btn-full" id="homeMyBoxesBtn">📦 查看我的吐槽箱 <span id="homeMyCount" style="font-size:13px; color:var(--orange);"></span></button>
-        <div class="demo-foot-link">
-          <button class="text-link" id="homeDemoBtn">👀 先去玩玩「初之一周年示例箱」→</button>
-        </div>
       </div>
     </main>
 
@@ -951,7 +964,7 @@
             <div class="ngl-avatar">🎁</div>
             <div>
               <div style="font-size:17px; font-weight:900;">生成你的匿名吐槽箱</div>
-              <div style="font-size:12px; opacity:0.92;">填完 3 项，立刻拿到链接发群里</div>
+              <div style="font-size:12px; opacity:0.92;">填完 2 项，自动配好专属防猜钥匙</div>
             </div>
           </div>
 
@@ -964,15 +977,11 @@
             <form id="createBoxForm">
               <div class="field">
                 <label for="cTitle">箱子名字</label>
-                <input type="text" id="cTitle" placeholder="例如：初之播间一周年吐槽箱" required maxlength="30" />
+                <input type="text" id="cTitle" placeholder="例如：今晚播间 · 匿名吐槽箱" required maxlength="30" />
               </div>
               <div class="field">
                 <label for="cCreator">你的昵称</label>
-                <input type="text" id="cCreator" placeholder="例如：初之" maxlength="16" />
-              </div>
-              <div class="field">
-                <label for="cPasscode">设置开箱口令（4–16 位，看吐槽/删箱子用）</label>
-                <input type="text" id="cPasscode" placeholder="例如：1211" required minlength="4" maxlength="16" />
+                <input type="text" id="cCreator" placeholder="例如：你的昵称" maxlength="16" />
               </div>
               <div class="field">
                 <label>给吐槽人的 4 个灵感短词组（固定分类，方便统计）</label>
@@ -990,26 +999,33 @@
           </div>
         </div>
 
-        <!-- 建完立刻出链接 -->
+        <!-- 建完立刻出两条分工明确的链接 -->
         <div class="ngl-card hidden" id="createdResultCard">
           <div class="ngl-card-head">
             <div class="ngl-avatar">🎉</div>
             <div>
               <div style="font-size:17px; font-weight:900;">吐槽箱建好啦！</div>
-              <div style="font-size:12px; opacity:0.92;">已自动存进你的「我的吐槽箱」</div>
+              <div style="font-size:12px; opacity:0.92;">已自动存进本机「我的吐槽箱」</div>
             </div>
           </div>
           <div class="ngl-card-body">
-            <div style="font-size:13px; font-weight:800;">🔗 发给粉丝 / 朋友的匿名吐槽链接</div>
+            <div style="font-size:13.5px; font-weight:900;">📣 ① 发给粉丝 / 朋友写吐槽（公开安全）</div>
             <input type="text" class="share-url-pill" id="shareSubmitUrl" readonly onclick="this.select()" style="width:100%;" />
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:14px;">
-              <button class="btn btn-sm btn-grad" id="copySubmitUrlBtn">📋 复制发出去</button>
-              <button class="btn btn-sm btn-yellow" id="visitSubmitUrlBtn">👀 打开试填</button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+              <button class="btn btn-sm btn-grad" id="copySubmitUrlBtn">📋 复制发群里</button>
+              <button class="btn btn-sm" id="visitSubmitUrlBtn">👀 打开试填</button>
             </div>
+
+            <div class="owner-key-box">
+              <div style="font-size:13.5px; font-weight:900; color:var(--ink);">🔑 ② 存给自己换设备用（千万别发群里！）</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:3px; line-height:1.45;">
+                发给微信「文件传输助手」，回头在电脑一点直接开箱，不用记口令，别人也猜不出来。
+              </div>
+              <input type="text" class="share-url-pill" id="shareOwnerUrl" readonly onclick="this.select()" style="width:100%; background:#fff;" />
+              <button class="btn btn-sm btn-yellow btn-full" id="copyOwnerUrlBtn">🔑 复制箱主直通链接（只发给自己）</button>
+            </div>
+
             <button class="btn btn-mint btn-full" id="visitOpenUrlBtn">📦 直接进开箱台看吐槽</button>
-            <div style="text-align:center; margin-top:10px; font-size:12px; color:var(--muted);">
-              💡 换手机登录时，凭链接和刚才设的口令就能找回
-            </div>
           </div>
         </div>
       </div>
@@ -1024,24 +1040,30 @@
 
       <div id="myBoxesList" style="flex:1; overflow-y:auto;"></div>
 
-      <!-- 跨设备导入已有箱子（手机建盒 -> 电脑投屏无缝同步） -->
+      <!-- 跨设备一键同步（粘贴箱主直通链接，也向下兼容旧版 ID+口令） -->
       <div id="importBoxDrawer" class="import-drawer hidden">
-        <div style="font-size:14px; font-weight:900; margin-bottom:8px;">🔑 导入手机/别处建好的箱子</div>
-        <div class="field" style="margin-bottom:8px;">
-          <input type="text" id="importUrlInput" placeholder="粘贴吐槽箱链接，或直接输入箱子 ID" style="padding:9px 11px; font-size:13.5px;" />
+        <div style="font-size:14px; font-weight:900; margin-bottom:4px;">🔑 粘贴「箱主直通链接」一键同步</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          在手机点开「我的箱子」→ 复制箱主直通链接发到电脑，直接点开就能进，也可以粘在这里同步
         </div>
-        <div class="field" style="margin-bottom:10px;">
-          <input type="password" id="importPassInput" placeholder="输入开箱口令" style="padding:9px 11px; font-size:13.5px;" />
+        <div class="field" style="margin-bottom:8px;">
+          <input type="text" id="importUrlInput" placeholder="粘贴箱主直通链接（直接点那条链接更快哦）" style="padding:9px 11px; font-size:13.5px;" />
+        </div>
+        <div id="legacyPassWrap" class="field hidden" style="margin-bottom:10px;">
+          <input type="password" id="importPassInput" placeholder="老箱子请输入当时的开箱口令" style="padding:9px 11px; font-size:13.5px;" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+          <button type="button" class="text-link" id="toggleLegacyImportBtn" style="font-size:12px;">老箱子？点此填 ID + 口令</button>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="btn btn-sm" id="cancelImportBtn">取消</button>
-          <button type="button" class="btn btn-sm btn-mint" id="confirmImportBtn">确认导入</button>
+          <button type="button" class="btn btn-sm btn-mint" id="confirmImportBtn">一键同步</button>
         </div>
       </div>
 
       <div class="thumb-dock">
         <button class="btn btn-grad btn-full" id="myCreateNewBtn">✨ 再建一个新吐槽箱</button>
-        <button class="btn btn-sm btn-full" id="openImportDrawerBtn">🔑 换设备了？导入已有吐槽箱</button>
+        <button class="btn btn-sm btn-full" id="openImportDrawerBtn">🔑 换设备了？粘贴箱主直通链接同步</button>
       </div>
     </main>
 
@@ -1122,12 +1144,12 @@
           <div class="ngl-card-head">
             <div class="ngl-avatar">🔑</div>
             <div>
-              <div id="unlockBoxTitle" style="font-size:17px; font-weight:900;">解锁吐槽箱</div>
-              <div id="unlockHint" style="font-size:12px; opacity:0.92;">输入开箱口令查看大家匿名的吐槽</div>
+              <div id="unlockBoxTitle" style="font-size:17px; font-weight:900;">验证箱主身份</div>
+              <div id="unlockHint" style="font-size:12px; opacity:0.92;">直接点你存好的「箱主直通链接」，或粘在下面解锁</div>
             </div>
           </div>
           <div class="ngl-card-body">
-            <input type="password" id="unlockPassInput" placeholder="输入开箱口令" style="text-align:center; font-size:18px; font-weight:900; letter-spacing:4px; margin-bottom:12px;" />
+            <input type="text" id="unlockPassInput" placeholder="粘贴箱主直通链接（老箱子可填口令）" style="text-align:center; font-size:15px; font-weight:800; margin-bottom:12px;" />
             <button class="btn btn-grad btn-full" id="unlockBtn">🔓 解锁看吐槽</button>
             <div style="text-align:center; margin-top:12px;">
               <button class="text-link" id="backToSubmitBtn">← 返回匿名写吐槽页</button>
@@ -1141,8 +1163,9 @@
         <div class="stage-mini-head">
           <h1 id="stageBoxTitle" style="font-size:17px; font-weight:900; line-height:1.28; min-width:0; word-break:break-word;"></h1>
           <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button class="icon-btn" id="refreshStageBtn">🔄</button>
-            <button class="icon-btn" id="copyStageShareBtn">🔗 发链接</button>
+            <button class="icon-btn" id="refreshStageBtn" title="刷新吐槽">🔄</button>
+            <button class="icon-btn" id="copyStageOwnerBtn" style="background:var(--yellow-soft);" title="复制箱主直通链接（只发给自己）">🔑</button>
+            <button class="icon-btn" id="copyStageShareBtn">📣 发粉丝</button>
           </div>
         </div>
 
@@ -1161,7 +1184,7 @@
             <div class="ngl-card-body" style="padding:28px 16px;">
               <div style="font-size:36px; margin-bottom:8px;">🫧</div>
               <h3 style="font-size:16px; font-weight:900; margin-bottom:6px;">箱子里暂时还是空的</h3>
-              <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">点右上角「🔗 发链接」甩进群里，大家填完点 🔄 就能拆盲盒啦</p>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">点右上角「📣 发粉丝」甩进群里，大家填完点 🔄 就能拆盲盒啦</p>
               <button class="btn btn-sm btn-grad" id="emptyCopyBtn">📋 复制吐槽链接</button>
             </div>
           </div>
@@ -1260,8 +1283,8 @@
 
     const CREATE_PRESETS = {
       host: {
-        title: '初之播间 · 一周年吐槽箱',
-        creator: '初之',
+        title: '我的播间 · 匿名吐槽箱',
+        creator: '',
         tags: ['😶 词穷卡壳', '😈 故意作人', '⏰ 拖堂下播', '💡 真心建议'],
         penalties: [
           '清唱两句你最不擅长的歌副歌',
@@ -1274,7 +1297,7 @@
       },
       public: {
         title: '朋友局 · 匿名吐槽箱',
-        creator: '匿名发起人',
+        creator: '',
         tags: ['🙄 忍你好久', '💀 社死瞬间', '🎭 嘴硬反差', '💡 改命建议'],
         penalties: [
           '现场清唱两句指定歌曲',
@@ -1369,7 +1392,7 @@
         return rpc('create_roast_box', {
           p_title: body.title,
           p_creator: body.creatorName,
-          p_passcode: body.passcode,
+          p_passcode: body.passcode || '',
           p_scenarios: body.scenarios || [],
           p_penalties: body.penalties || []
         });
@@ -1424,17 +1447,41 @@
       throw new Error('未知接口：' + url);
     }
 
-    function copyText(text) {
+    function buildSubmitUrl(id) {
+      return `${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(id)}`;
+    }
+
+    function buildOwnerUrl(id, key) {
+      return `${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`;
+    }
+
+    function parseOwnerLink(rawText) {
+      const text = String(rawText || '').trim();
+      const urlMatch = text.match(/https?:\/\/[^\s]+/i);
+      const candidate = urlMatch ? urlMatch[0] : text;
+      if (candidate.includes('?box=') || candidate.includes('&box=') || candidate.startsWith('http')) {
+        try {
+          const u = new URL(candidate, window.location.origin);
+          return {
+            boxId: (u.searchParams.get('box') || '').trim(),
+            key: (u.searchParams.get('key') || '').trim()
+          };
+        } catch {}
+      }
+      return { boxId: candidate, key: '' };
+    }
+
+    function copyText(text, successMsg = '🔗 粉丝吐槽链接已复制，直接发群里就行') {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
-          .then(() => showToast('🔗 链接已复制，直接发出去就行'))
-          .catch(() => fallbackCopy(text));
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
       } else {
-        fallbackCopy(text);
+        fallbackCopy(text, successMsg);
       }
     }
 
-    function fallbackCopy(text) {
+    function fallbackCopy(text, successMsg = '🔗 链接已复制') {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
@@ -1447,7 +1494,7 @@
       let ok = false;
       try { ok = document.execCommand('copy'); } catch {}
       document.body.removeChild(ta);
-      showToast(ok ? '🔗 链接已复制' : '请长按上方链接框手动全选复制');
+      showToast(ok ? successMsg : '请长按上方链接框手动全选复制');
     }
 
     function escapeHtml(str) {
@@ -1485,7 +1532,7 @@
 
     function getParams() {
       const sp = new URLSearchParams(window.location.search);
-      return { box: sp.get('box'), mode: sp.get('mode') };
+      return { box: sp.get('box'), mode: sp.get('mode'), key: sp.get('key') };
     }
 
     function navigate(search) {
@@ -1563,15 +1610,13 @@
       const listEl = document.getElementById('myBoxesList');
       const localList = getMyBoxes();
 
-      // 默认把初之一周年示例箱作为体验入口展示（如果没有任何自建箱子，方便直接点开玩）
       if (localList.length === 0) {
         listEl.innerHTML = `
           <div class="ngl-card" style="text-align:center; margin-top:20px;">
             <div class="ngl-card-body" style="padding:28px 18px;">
               <div style="font-size:40px; margin-bottom:8px;">📭</div>
               <div style="font-size:17px; font-weight:900; margin-bottom:6px;">你还没有建自己的吐槽箱</div>
-              <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">点下面按钮 10 秒建一个，建完就会出现在这里，随时打开看吐槽或删掉。</p>
-              <button class="btn btn-sm btn-yellow" onclick="window.__goOpenDemo()">👀 先看初之一周年示例箱</button>
+              <p style="font-size:13px; color:var(--muted);">点下面按钮 10 秒建一个，建完就会出现在这里，随时打开看吐槽或删掉。</p>
             </div>
           </div>
         `;
@@ -1608,18 +1653,16 @@
             </div>
             <div class="my-box-actions">
               <button class="btn btn-sm btn-mint" style="flex:1;" onclick="window.__openMyBox('${b.id}')">📦 打开看吐槽</button>
-              <button class="btn btn-sm btn-yellow" onclick="window.__copyMyLink('${b.id}')">🔗 复制链接</button>
               <button class="trash-btn" onclick="window.__deleteMyBox('${b.id}')" title="删除这个箱子">🗑️</button>
+            </div>
+            <div class="my-box-subactions">
+              <button class="btn btn-sm" onclick="window.__copyMyLink('${b.id}')">📣 发粉丝链接</button>
+              <button class="btn btn-sm btn-yellow" onclick="window.__copyMyOwnerLink('${b.id}')">🔑 存直通链接</button>
             </div>
           </div>
         `;
       }).join('');
     }
-
-    window.__goOpenDemo = () => {
-      sessionStorage.setItem('roastbox_pass_chuzhi-1st', '1211');
-      navigate('?box=chuzhi-1st&mode=open');
-    };
 
     window.__openMyBox = (id) => {
       const found = getMyBoxes().find((b) => b.id === id);
@@ -1630,7 +1673,18 @@
     };
 
     window.__copyMyLink = (id) => {
-      copyText(`${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(id)}`);
+      copyText(buildSubmitUrl(id), '📣 粉丝吐槽链接已复制，放心发群里！');
+    };
+
+    window.__copyMyOwnerLink = (id) => {
+      const found = getMyBoxes().find((b) => b.id === id);
+      if (!found || !found.passcode) {
+        return showToast('这个箱子还没存钥匙，先打开解锁一次就能生成直通链接');
+      }
+      copyText(
+        buildOwnerUrl(id, found.passcode),
+        '🔑 箱主直通链接已复制！发给微信文件传输助手，千万别发群里'
+      );
     };
 
     window.__removeStale = (id) => {
@@ -1723,7 +1777,7 @@
     }
 
     // ===== 5. 开箱台 =====
-    async function loadOpenView(boxId) {
+    async function loadOpenView(boxId, directKey = '') {
       hideAllViews();
       updateTopBar('open');
       document.getElementById('viewOpen').classList.remove('hidden');
@@ -1734,14 +1788,16 @@
         const data = await api(`/api/boxes/${encodeURIComponent(boxId)}`);
         state.currentBox = data.box;
         document.getElementById('unlockBoxTitle').textContent = data.box.title;
-        document.getElementById('unlockHint').textContent =
-          boxId === 'chuzhi-1st' ? '初之示例箱口令：1211' : '输入建箱时设置的开箱口令';
+        document.getElementById('unlockHint').textContent = '请直接点你存好的「箱主直通链接」，或粘到下面解锁';
 
         const localBox = getMyBoxes().find((b) => b.id === boxId);
-        const cached = sessionStorage.getItem(`roastbox_pass_${boxId}`) || (localBox && localBox.passcode) || '';
+        const cached = directKey || sessionStorage.getItem(`roastbox_pass_${boxId}`) || (localBox && localBox.passcode) || '';
         if (cached) {
-          document.getElementById('unlockPassInput').value = cached;
-          await tryUnlock(boxId, cached, true);
+          document.getElementById('unlockPassInput').value = '';
+          const ok = await tryUnlock(boxId, cached, !directKey, Boolean(directKey));
+          if (ok && directKey) {
+            showToast('🔑 直通解锁成功！已自动存进这台设备的「我的箱子」');
+          }
         } else {
           document.getElementById('unlockPassInput').value = '';
         }
@@ -1751,7 +1807,7 @@
       }
     }
 
-    async function tryUnlock(boxId, passcode, silent = false) {
+    async function tryUnlock(boxId, passcode, silent = false, autoSaveLocal = true) {
       try {
         const data = await api(`/api/boxes/${encodeURIComponent(boxId)}/open`, {
           method: 'POST',
@@ -1762,6 +1818,9 @@
         state.roasts = data.roasts || [];
         state.stageFilterTag = 'ALL';
         sessionStorage.setItem(`roastbox_pass_${boxId}`, passcode);
+        if (autoSaveLocal) {
+          saveMyBox({ id: data.box.id, title: data.box.title, passcode, createdAt: data.box.createdAt });
+        }
 
         document.getElementById('unlockPanel').classList.add('hidden');
         document.getElementById('stagePanel').classList.remove('hidden');
@@ -1771,9 +1830,11 @@
           playTone(680, 0.09);
           showToast('🔓 开箱台已解锁');
         }
+        return true;
       } catch (e) {
         sessionStorage.removeItem(`roastbox_pass_${boxId}`);
         if (!silent) showToast(e.message);
+        return false;
       }
     }
 
@@ -2014,7 +2075,13 @@
     }
 
     function route() {
-      const { box, mode } = getParams();
+      const { box, mode, key } = getParams();
+      if (box && key) {
+        // 立刻擦掉地址栏里的钥匙参数，防止主播投屏时把钥匙暴露给公屏
+        window.history.replaceState({}, '', `${window.location.pathname}?box=${encodeURIComponent(box)}&mode=open`);
+        loadOpenView(box, key);
+        return;
+      }
       if (box) {
         if (mode === 'open') loadOpenView(box);
         else loadSubmitView(box);
@@ -2031,7 +2098,6 @@
 
     document.getElementById('homeCreateBtn').addEventListener('click', () => navigate('?mode=create'));
     document.getElementById('homeMyBoxesBtn').addEventListener('click', () => navigate('?mode=my'));
-    document.getElementById('homeDemoBtn').addEventListener('click', () => navigate('?box=chuzhi-1st'));
 
     document.getElementById('presetHostBtn').addEventListener('click', () => {
       fillCreatePreset('host');
@@ -2051,7 +2117,6 @@
 
       const title = document.getElementById('cTitle').value.trim();
       const creatorName = document.getElementById('cCreator').value.trim() || '匿名发起人';
-      const passcode = document.getElementById('cPasscode').value.trim();
       const tags = Array.from(document.querySelectorAll('.short-tag-input'))
         .map((el) => el.value.trim())
         .filter(Boolean);
@@ -2064,26 +2129,29 @@
           body: JSON.stringify({
             title,
             creatorName,
-            passcode,
+            passcode: '',
             scenarios: tags.map((t) => ({ tag: t, prompt: t })),
             penalties: penalties.length >= 2 ? penalties : DEFAULT_PENALTIES
           })
         });
 
-        saveMyBox({ id: data.box.id, title: data.box.title, passcode, createdAt: data.box.createdAt });
-        sessionStorage.setItem(`roastbox_pass_${data.box.id}`, passcode);
+        const ownerKey = data.ownerKey;
+        saveMyBox({ id: data.box.id, title: data.box.title, passcode: ownerKey, createdAt: data.box.createdAt });
+        sessionStorage.setItem(`roastbox_pass_${data.box.id}`, ownerKey);
 
-        const base = `${window.location.origin}${window.location.pathname}`;
-        const submitUrl = `${base}?box=${encodeURIComponent(data.box.id)}`;
+        const submitUrl = buildSubmitUrl(data.box.id);
+        const ownerUrl = buildOwnerUrl(data.box.id, ownerKey);
         document.getElementById('shareSubmitUrl').value = submitUrl;
-        document.getElementById('copySubmitUrlBtn').onclick = () => copyText(submitUrl);
+        document.getElementById('shareOwnerUrl').value = ownerUrl;
+        document.getElementById('copySubmitUrlBtn').onclick = () => copyText(submitUrl, '📣 粉丝吐槽链接已复制，放心发群里！');
+        document.getElementById('copyOwnerUrlBtn').onclick = () => copyText(ownerUrl, '🔑 箱主直通链接已复制！发给微信文件传输助手，千万别发群里');
         document.getElementById('visitSubmitUrlBtn').onclick = () => navigate(`?box=${encodeURIComponent(data.box.id)}`);
         document.getElementById('visitOpenUrlBtn').onclick = () => navigate(`?box=${encodeURIComponent(data.box.id)}&mode=open`);
 
         document.getElementById('createFormCard').classList.add('hidden');
         document.getElementById('createdResultCard').classList.remove('hidden');
         playTone(680, 0.14);
-        showToast('🎉 吐槽箱已建好！');
+        showToast('🎉 吐槽箱建好啦！记得把钥匙链接存给自己');
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -2101,32 +2169,46 @@
     document.getElementById('openImportDrawerBtn').addEventListener('click', () => {
       document.getElementById('importBoxDrawer').classList.toggle('hidden');
     });
+    document.getElementById('toggleLegacyImportBtn').addEventListener('click', () => {
+      const wrap = document.getElementById('legacyPassWrap');
+      wrap.classList.toggle('hidden');
+      if (!wrap.classList.contains('hidden')) {
+        document.getElementById('importUrlInput').placeholder = '输入老箱子 ID 或粘贴链接（如：078973d5）';
+        document.getElementById('importPassInput').focus();
+      }
+    });
     document.getElementById('cancelImportBtn').addEventListener('click', () => {
       document.getElementById('importBoxDrawer').classList.add('hidden');
     });
     document.getElementById('confirmImportBtn').addEventListener('click', async () => {
       const raw = document.getElementById('importUrlInput').value.trim();
-      const passcode = document.getElementById('importPassInput').value.trim();
-      if (!raw || !passcode) return showToast('请把链接/ID 和口令都填上');
-      let boxId = raw;
-      try {
-        if (raw.includes('http') || raw.includes('?')) {
-          const u = new URL(raw, window.location.origin);
-          boxId = u.searchParams.get('box') || raw;
-        }
-      } catch {}
+      const manualPass = document.getElementById('importPassInput').value.trim();
+      if (!raw) return showToast('请先粘贴箱主直通链接');
+
+      const parsed = parseOwnerLink(raw);
+      const boxId = parsed.boxId;
+      const key = parsed.key || manualPass;
+
+      if (!boxId) return showToast('没识别到箱子链接，请检查是否粘贴完整');
+      if (!key) {
+        document.getElementById('legacyPassWrap').classList.remove('hidden');
+        document.getElementById('importPassInput').focus();
+        return showToast('这条不是带钥匙的直通链接，老箱子请在下面输入口令');
+      }
+
       try {
         const data = await api(`/api/boxes/${encodeURIComponent(boxId)}/open`, {
           method: 'POST',
-          body: JSON.stringify({ passcode })
+          body: JSON.stringify({ passcode: key })
         });
-        saveMyBox({ id: data.box.id, title: data.box.title, passcode, createdAt: data.box.createdAt });
-        sessionStorage.setItem(`roastbox_pass_${data.box.id}`, passcode);
+        saveMyBox({ id: data.box.id, title: data.box.title, passcode: key, createdAt: data.box.createdAt });
+        sessionStorage.setItem(`roastbox_pass_${data.box.id}`, key);
         document.getElementById('importUrlInput').value = '';
         document.getElementById('importPassInput').value = '';
+        document.getElementById('legacyPassWrap').classList.add('hidden');
         document.getElementById('importBoxDrawer').classList.add('hidden');
         playTone(680, 0.12);
-        showToast('🔑 导入成功，已加进你的列表');
+        showToast('🔑 同步成功！已存进这台设备的「我的箱子」');
         loadMyBoxesView();
       } catch (e) {
         showToast(e.message);
@@ -2210,9 +2292,12 @@
     // 开箱台交互
     document.getElementById('unlockBtn').addEventListener('click', () => {
       const { box } = getParams();
-      const pass = document.getElementById('unlockPassInput').value.trim();
-      if (!pass) return showToast('请输入开箱口令');
-      tryUnlock(box, pass);
+      const raw = document.getElementById('unlockPassInput').value.trim();
+      if (!raw) return showToast('请粘贴箱主直通链接（老箱子可填口令）');
+      const parsed = parseOwnerLink(raw);
+      const targetBox = parsed.key && parsed.boxId ? parsed.boxId : box;
+      const key = parsed.key || raw;
+      tryUnlock(targetBox, key, false, true);
     });
     document.getElementById('unlockPassInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('unlockBtn').click();
@@ -2226,8 +2311,15 @@
     });
     const copyStageLink = () => {
       if (!state.currentBox) return;
-      copyText(`${window.location.origin}${window.location.pathname}?box=${encodeURIComponent(state.currentBox.id)}`);
+      copyText(buildSubmitUrl(state.currentBox.id), '📣 粉丝吐槽链接已复制，放心发群里！');
     };
+    document.getElementById('copyStageOwnerBtn').addEventListener('click', () => {
+      if (!state.currentBox || !state.passcode) return;
+      copyText(
+        buildOwnerUrl(state.currentBox.id, state.passcode),
+        '🔑 箱主直通链接已复制！发给微信文件传输助手，千万别发群里'
+      );
+    });
     document.getElementById('copyStageShareBtn').addEventListener('click', copyStageLink);
     document.getElementById('emptyCopyBtn').addEventListener('click', copyStageLink);
     document.getElementById('randomPickBtn').addEventListener('click', pickRandomPending);
