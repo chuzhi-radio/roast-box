@@ -581,19 +581,43 @@
       animation: stampIn 0.2s ease-out;
     }
 
-    .alias-btn {
-      display: inline-flex;
+    .alias-editor-row {
+      margin-top: 10px;
+      display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 7px;
       background: var(--yellow-soft);
-      border: 1.5px solid var(--ink);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12.5px;
+      border: 1.8px solid var(--ink);
+      border-radius: 13px;
+      padding: 5px 6px 5px 10px;
+    }
+
+    .alias-input {
+      flex: 1;
+      min-width: 0;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 4px 2px !important;
+      font-size: 13.5px !important;
       font-weight: 800;
-      cursor: pointer;
       color: var(--ink);
     }
+
+    .alias-roll-btn {
+      flex-shrink: 0;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .alias-roll-btn:active { transform: translate(1px, 1px); box-shadow: none; }
 
     /* ===== 5. 播间开箱卡池（重心下移大按钮） ===== */
     .stage-scroll {
@@ -1094,11 +1118,15 @@
               <textarea class="ngl-textarea" id="roastTextarea" placeholder="💡 比如：忘词硬撑、突然冷场、喊人救场 👀" maxlength="160"></textarea>
 
               <div class="compose-bar">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="alias-btn" id="rollAliasBtn">🎭 <span id="aliasText">熬夜守灯人</span> ↻</button>
-                  <button type="button" class="dice-chip" id="rollInspireBtn" title="换一组输入框灵感提示">🎲 换灵感</button>
-                </div>
+                <button type="button" class="dice-chip" id="rollInspireBtn" title="换一组输入框灵感提示">🎲 换灵感</button>
                 <span style="font-size:12px; font-weight:800; color:var(--muted);"><span id="charCount">0</span>/160</span>
+              </div>
+
+              <!-- 匿名马甲：784种随机组合，也可直接点进去自己改假名 -->
+              <div class="alias-editor-row">
+                <span style="font-size:15px; flex-shrink:0;" title="匿名马甲">🎭</span>
+                <input type="text" class="alias-input" id="aliasInput" placeholder="可自己改个匿名假名" maxlength="14" />
+                <button type="button" class="alias-roll-btn" id="rollAliasBtn">↻ 换马甲</button>
               </div>
 
               <button type="button" class="soft-toggle" id="toggleRealNameBtn">
@@ -1264,10 +1292,24 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const ALIAS_POOL = [
-      '熬夜守灯人', '忍你很久的柠檬精', '敷面膜听播选手', '清净电台铁粉',
-      '嘴硬观察员', '路过的清醒派', '带薪吃瓜群众', '半夜不睡选手',
-      '前排安静挂机人', '一眼看穿你的人', '体面拆台专家', '偷偷记小本本的人'
+    // 28 × 28 = 784 种不重样随机组合马甲，同时支持用户直接编辑改自己的假名
+    const ALIAS_PREFIXES = [
+      '熬夜的', '敷面膜的', '带薪摸鱼的', '嘴硬心软的',
+      '前排吃瓜的', '偷喝奶茶的', '刚洗完头的', '半夜不睡的',
+      '忍你很久的', '憋笑破功的', '挂机听歌的', '假装淡定的',
+      '悄悄记账的', '理智掉线的', '手滑进来的', '躺平刷屏的',
+      '刚下班的', '吃宵夜的', '看穿你的', '嘴毒心软的',
+      '蹲守下播的', '表面高冷的', '躲被窝的', '暗中观察的',
+      '冷静拆台的', '专程捣乱的', '爱看热闹的', '连夜赶来的'
+    ];
+    const ALIAS_NOUNS = [
+      '柠檬精', '守灯人', '小透明', '清醒派',
+      '观察员', '热心市民', '吃瓜群众', '老熟人',
+      '拆台专家', '夜猫子', '课代表', '气氛组',
+      '前排观众', '捧场王', '吐槽役', '懂王',
+      '神秘人', '路人甲', '嘴替选手', '打工人',
+      '熬夜冠军', '吃瓜选手', '铁粉一枚', '资深听友',
+      '头号黑粉', '幕后军师', '潜水员', '端水大师'
     ];
 
     // 仅用于激发联想的短词组池（绝不篡改箱主固定的 4 个情景分类！）
@@ -1321,7 +1363,7 @@
       selectedWordIdx: 0,
       inspireIdx: 0,
       stageFilterTag: 'ALL',
-      currentAlias: ALIAS_POOL[0],
+      currentAlias: '',
       passcode: '',
       roasts: [],
       activeRoast: null,
@@ -1505,8 +1547,14 @@
         .replace(/"/g, '&quot;');
     }
 
-    function pickRandomAlias() {
-      return ALIAS_POOL[Math.floor(Math.random() * ALIAS_POOL.length)];
+    function pickRandomAlias(prev = '') {
+      for (let i = 0; i < 6; i++) {
+        const pre = ALIAS_PREFIXES[Math.floor(Math.random() * ALIAS_PREFIXES.length)];
+        const noun = ALIAS_NOUNS[Math.floor(Math.random() * ALIAS_NOUNS.length)];
+        const name = `${pre}${noun}`;
+        if (name !== prev) return name;
+      }
+      return `${ALIAS_PREFIXES[0]}${ALIAS_NOUNS[0]}`;
     }
 
     // 本机“我的吐槽箱”存取（记住自己建过的箱子和口令）
@@ -1736,7 +1784,7 @@
         document.getElementById('submitBoxTitle').textContent = box.title;
         document.getElementById('submitCreatorName').textContent = box.creatorName;
         document.getElementById('submitBoxCount').textContent = `已塞 ${box.roastCount} 条`;
-        document.getElementById('aliasText').textContent = state.currentAlias;
+        document.getElementById('aliasInput').value = state.currentAlias;
 
         // 恢复草稿防误关，真实昵称默认收起保持匿名安全感
         const draft = localStorage.getItem(`roast_draft_${boxId}`) || '';
@@ -2235,9 +2283,13 @@
       renderInspireHint();
     });
 
+    document.getElementById('aliasInput').addEventListener('input', (e) => {
+      state.currentAlias = e.target.value.trim();
+    });
+
     document.getElementById('rollAliasBtn').addEventListener('click', () => {
-      state.currentAlias = pickRandomAlias();
-      document.getElementById('aliasText').textContent = state.currentAlias;
+      state.currentAlias = pickRandomAlias(state.currentAlias);
+      document.getElementById('aliasInput').value = state.currentAlias;
       playTone(540, 0.05);
     });
 
@@ -2245,6 +2297,9 @@
       if (!state.currentBox) return;
       const content = document.getElementById('roastTextarea').value.trim();
       const realName = document.getElementById('realNameInput').value.trim();
+      const customAlias = document.getElementById('aliasInput').value.trim();
+      const finalAlias = customAlias || pickRandomAlias();
+      state.currentAlias = finalAlias;
       const tag = state.activeWordChips[state.selectedWordIdx] || '🔥 匿名吐槽';
       try {
         const data = await api(`/api/boxes/${encodeURIComponent(state.currentBox.id)}/roasts`, {
@@ -2253,7 +2308,7 @@
             scenarioTag: tag,
             prompt: tag,
             content,
-            alias: state.currentAlias,
+            alias: finalAlias,
             realName
           })
         });
@@ -2274,8 +2329,8 @@
       document.getElementById('realNameInput').value = '';
       document.getElementById('realNameWrap').classList.add('hidden');
       document.getElementById('realNameArrow').textContent = '选填';
-      state.currentAlias = pickRandomAlias();
-      document.getElementById('aliasText').textContent = state.currentAlias;
+      state.currentAlias = pickRandomAlias(state.currentAlias);
+      document.getElementById('aliasInput').value = state.currentAlias;
       document.getElementById('submitDoneArea').classList.add('hidden');
       document.getElementById('submitFormArea').classList.remove('hidden');
     });
