@@ -1169,7 +1169,8 @@
     <!-- ===== 视图 4：写吐槽界面（NGL 活人感 + 黄金比例 + 短词组灵感） ===== -->
     <main id="viewSubmit" class="view-screen hidden">
       <div class="submit-stage">
-        <div class="submit-hero-top">
+        <div class="submit-hero-top" style="position:relative;">
+          <button type="button" class="icon-btn bulb-btn" id="submitGuideBtn" title="玩法说明" style="position:absolute; top:4px; right:0;">💡</button>
           <div class="submit-hero-title">🤫 匿名开麦，别客气</div>
           <span class="safe-pill">🔒 全程匿名 · 不记身份 · 放心乱吐</span>
           <div style="font-size:12px; font-weight:700; color:var(--muted);">💡 想要惩罚生效，最好提前写好你是谁</div>
@@ -2266,10 +2267,12 @@
 
     document.getElementById('homeCreateBtn').addEventListener('click', () => navigate('?mode=create'));
     document.getElementById('homeMyBoxesBtn').addEventListener('click', () => navigate('?mode=my'));
-    document.getElementById('homeGuideBtn').addEventListener('click', () => {
+    const openGuideModal = () => {
       playTone(560, 0.06);
       document.getElementById('guideModal').classList.add('open');
-    });
+    };
+    document.getElementById('homeGuideBtn').addEventListener('click', openGuideModal);
+    document.getElementById('submitGuideBtn').addEventListener('click', openGuideModal);
     document.getElementById('closeGuideBtn').addEventListener('click', () => {
       document.getElementById('guideModal').classList.remove('open');
     });
