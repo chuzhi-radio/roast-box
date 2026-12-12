@@ -1447,18 +1447,31 @@
             <div class="ngl-avatar">🎉</div>
             <div>
               <div style="font-size:17px; font-weight:900;">悄悄塞进盲盒啦！</div>
-              <div style="font-size:12px; opacity:0.92;">想改或撤回，随时点「个人中心」就能管 🤫</div>
+              <div style="font-size:12px; opacity:0.92;">想改或撤回，随时点左上角「个人中心」就能管 🤫</div>
             </div>
           </div>
           <div class="ngl-card-body" style="display:flex; flex-direction:column; gap:10px;">
             <button class="btn btn-grad btn-full" id="submitAnotherBtn">😈 手痒，再吐一条</button>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
               <button class="btn btn-sm btn-yellow" id="doneToMineBtn">👤 去个人中心</button>
-              <button class="btn btn-sm btn-mint" id="doneToFeedBtn">🔥 看大家合集</button>
+              <button class="btn btn-sm btn-mint" id="makeOwnBoxBtn">✨ 我也建一个</button>
             </div>
-            <button class="btn btn-sm btn-full" id="makeOwnBoxBtn">✨ 我也建一个我的吐槽箱</button>
           </div>
         </div>
+
+        <!-- 大家都在吐啥 · 直接向下滑就能看的匿名吐槽合集（严守匿名，绝不露真实昵称） -->
+        <section id="publicFeedSection" class="public-feed-card hidden">
+          <div class="my-sent-head">
+            <div style="font-size:14.5px; font-weight:900;">🔥 大家都在吐啥 <span style="font-size:11.5px; font-weight:700; color:var(--muted);">（匿名合集）</span></div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="count-pill" id="publicFeedCountPill">0 条</span>
+              <button type="button" class="mini-act-btn" id="refreshPublicFeedBtn" title="刷新合集" style="padding:2px 8px;">🔄</button>
+            </div>
+          </div>
+          <div class="filter-strip" id="publicFeedFilters" style="padding-bottom:8px;"></div>
+          <div id="publicFeedList"></div>
+          <button type="button" class="soft-toggle hidden" id="toggleFeedExpandBtn" style="justify-content:center; margin-top:8px;"></button>
+        </section>
 
         <div style="display:flex; justify-content:space-between; padding:2px 4px;">
           <button class="text-link" id="copyCurrentLinkBtn">🔗 复制链接喊人来吐</button>
@@ -1467,7 +1480,7 @@
       </div>
     </main>
 
-    <!-- ===== 视图 4A：吐槽端 · 个人中心（独立界面：随时改/删我发的吐槽 + 之前吐过的箱子） ===== -->
+    <!-- ===== 视图 4A：吐槽端 · 个人中心（独立界面：随时改/删我发的吐槽 + 之前吐过的箱子 + 回首页） ===== -->
     <main id="viewSubmitMine" class="view-screen hidden">
       <div class="subpage-nav">
         <button type="button" class="icon-btn" id="mineBackToSubmitBtn">← 返回写吐槽</button>
@@ -1499,30 +1512,12 @@
             <button type="button" class="btn btn-sm btn-yellow" id="mineGoMyBoxesBtn">📦 我的箱子</button>
             <button type="button" class="btn btn-sm btn-grad" id="mineGoCreateBtn">✨ 建一个新箱</button>
           </div>
+          <button type="button" class="btn btn-sm btn-full" id="mineGoHomeBtn">🏠 回到盲盒机首页</button>
         </div>
       </div>
 
       <div class="thumb-dock">
         <button type="button" class="btn btn-grad btn-full" id="mineWriteNewBtn">✍️ 返回继续吐一条</button>
-      </div>
-    </main>
-
-    <!-- ===== 视图 4B：吐槽端 · 大家都在吐啥（独立匿名合集界面） ===== -->
-    <main id="viewSubmitFeed" class="view-screen hidden">
-      <div class="subpage-nav">
-        <button type="button" class="icon-btn" id="feedBackToSubmitBtn">← 返回写吐槽</button>
-        <span style="font-size:15px; font-weight:900;">🔥 大家都在吐啥 <span id="publicFeedCountPill" style="color:var(--orange); font-size:13px;"></span></span>
-        <button type="button" class="icon-btn" id="refreshPublicFeedBtn" title="刷新合集">🔄</button>
-      </div>
-
-      <div class="filter-strip" id="publicFeedFilters" style="padding-bottom:10px; flex-shrink:0;"></div>
-
-      <div class="subpage-scroll">
-        <div id="publicFeedList"></div>
-      </div>
-
-      <div class="thumb-dock">
-        <button type="button" class="btn btn-grad btn-full" id="feedWriteNewBtn">✍️ 手痒了，我也要吐一条</button>
       </div>
     </main>
 
@@ -2079,7 +2074,7 @@
     }
 
     function hideAllViews() {
-      ['viewHome', 'viewCreate', 'viewMyBoxes', 'viewSubmit', 'viewSubmitMine', 'viewSubmitFeed', 'viewOpen'].forEach((id) => {
+      ['viewHome', 'viewCreate', 'viewMyBoxes', 'viewSubmit', 'viewSubmitMine', 'viewOpen'].forEach((id) => {
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById('fullJudgeView').classList.remove('open');
@@ -2365,38 +2360,32 @@
 
     function showSubmitMainView() {
       document.getElementById('viewSubmitMine').classList.add('hidden');
-      document.getElementById('viewSubmitFeed').classList.add('hidden');
       document.getElementById('viewSubmit').classList.remove('hidden');
     }
 
     async function openSubmitMineView() {
       if (!state.currentBox) return;
       document.getElementById('viewSubmit').classList.add('hidden');
-      document.getElementById('viewSubmitFeed').classList.add('hidden');
       document.getElementById('viewSubmitMine').classList.remove('hidden');
       playTone(540, 0.05);
       renderMySentRoasts();
       await refreshMySentRoasts(state.currentBox.id);
     }
 
-    async function openSubmitFeedView(filterTag = 'ALL') {
-      if (!state.currentBox) return;
-      state.publicFeedFilter = filterTag || 'ALL';
-      document.getElementById('viewSubmit').classList.add('hidden');
-      document.getElementById('viewSubmitMine').classList.add('hidden');
-      document.getElementById('viewSubmitFeed').classList.remove('hidden');
-      playTone(560, 0.05);
-      renderPublicFeed();
-      await refreshPublicRoasts(state.currentBox.id);
-    }
-
     function renderPublicFeed() {
+      const sec = document.getElementById('publicFeedSection');
       const listEl = document.getElementById('publicFeedList');
       const filterEl = document.getElementById('publicFeedFilters');
       const countPill = document.getElementById('publicFeedCountPill');
+      const expandBtn = document.getElementById('toggleFeedExpandBtn');
       const all = state.publicRoasts || [];
 
-      countPill.textContent = all.length > 0 ? `(${all.length})` : '';
+      if (all.length === 0) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      countPill.textContent = `${all.length} 条`;
 
       const counts = {};
       all.forEach((r) => { counts[r.scenarioTag] = (counts[r.scenarioTag] || 0) + 1; });
@@ -2415,6 +2404,7 @@
       filterEl.querySelectorAll('.filter-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.publicFeedFilter = btn.dataset.ptag;
+          state.publicFeedExpanded = false;
           playTone(500, 0.04);
           renderPublicFeed();
         });
@@ -2425,22 +2415,17 @@
         : all.filter((r) => r.scenarioTag === state.publicFeedFilter);
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="ngl-card" style="text-align:center; margin-top:16px;">
-            <div class="ngl-card-body" style="padding:26px 16px;">
-              <div style="font-size:36px; margin-bottom:8px;">🫧</div>
-              <div style="font-size:15.5px; font-weight:900; margin-bottom:5px;">这个槽点暂时还没人吐</div>
-              <p style="font-size:12.5px; color:var(--muted);">点下面按钮抢第一个沙发吧！</p>
-            </div>
-          </div>
-        `;
+        listEl.innerHTML = '<div style="text-align:center; padding:16px 8px; font-size:12.5px; font-weight:700; color:var(--muted);">🫧 这个槽点暂时还没人写，快去上面抢沙发！</div>';
+        expandBtn.classList.add('hidden');
         return;
       }
 
       const myMap = {};
       (state.mySentRoasts || []).forEach((r) => { myMap[r.id] = r; });
+      const limit = state.publicFeedExpanded ? filtered.length : 5;
+      const shown = filtered.slice(0, limit);
 
-      listEl.innerHTML = filtered.map((r) => {
+      listEl.innerHTML = shown.map((r) => {
         const stBadge = r.verdict === 'forgive'
           ? '<span style="font-size:11px; font-weight:800; background:var(--mint-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">😇 已放过</span>'
           : (r.verdict === 'punish'
@@ -2467,10 +2452,25 @@
           </div>
         `;
       }).join('');
+
+      if (filtered.length > 5) {
+        expandBtn.classList.remove('hidden');
+        expandBtn.textContent = state.publicFeedExpanded
+          ? '收起部分吐槽 ↑'
+          : `展开查看全部 ${filtered.length} 条吐槽 ↓`;
+      } else {
+        expandBtn.classList.add('hidden');
+      }
     }
 
     window.__focusPublicFeed = (tag) => {
-      openSubmitFeedView(tag || 'ALL');
+      showSubmitMainView();
+      if (tag) state.publicFeedFilter = tag;
+      renderPublicFeed();
+      const sec = document.getElementById('publicFeedSection');
+      if (sec && !sec.classList.contains('hidden')) {
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     };
 
     async function refreshMySentRoasts(boxId) {
@@ -3171,18 +3171,12 @@
     });
     document.getElementById('mineGoMyBoxesBtn').addEventListener('click', () => navigate('?mode=my'));
     document.getElementById('mineGoCreateBtn').addEventListener('click', () => navigate('?mode=create'));
+    document.getElementById('mineGoHomeBtn').addEventListener('click', () => navigate(''));
 
     document.getElementById('jumpToFeedBtn').addEventListener('click', () => {
       const currentTag = state.activeWordChips[state.selectedWordIdx] || 'ALL';
       const hasCurrent = (state.publicRoasts || []).some((r) => r.scenarioTag === currentTag);
-      openSubmitFeedView(hasCurrent ? currentTag : 'ALL');
-    });
-    document.getElementById('doneToFeedBtn').addEventListener('click', () => openSubmitFeedView('ALL'));
-    document.getElementById('feedBackToSubmitBtn').addEventListener('click', showSubmitMainView);
-    document.getElementById('feedWriteNewBtn').addEventListener('click', () => {
-      showSubmitMainView();
-      document.getElementById('submitDoneArea').classList.add('hidden');
-      document.getElementById('submitFormArea').classList.remove('hidden');
+      window.__focusPublicFeed(hasCurrent ? currentTag : 'ALL');
     });
 
     document.getElementById('refreshPublicFeedBtn').addEventListener('click', async () => {
@@ -3190,6 +3184,11 @@
       await refreshPublicRoasts(state.currentBox.id);
       playTone(600, 0.05);
       showToast('🔄 匿名合集已刷新');
+    });
+
+    document.getElementById('toggleFeedExpandBtn').addEventListener('click', () => {
+      state.publicFeedExpanded = !state.publicFeedExpanded;
+      renderPublicFeed();
     });
 
     document.getElementById('cancelEditRoastBtn').addEventListener('click', () => {
