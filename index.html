@@ -448,7 +448,7 @@
       display: flex;
       gap: 7px;
       overflow-x: auto;
-      padding: 2px 2px 10px;
+      padding: 2px 20px 10px 2px;
       margin-bottom: 4px;
       scrollbar-width: none;
     }
@@ -809,34 +809,42 @@
       margin-bottom: 18px;
     }
 
+    .judge-author-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 32px;
+    }
+
     .judge-author {
       font-size: 13px;
       font-weight: 800;
       color: var(--muted);
       text-align: right;
+      margin-left: auto;
     }
 
     .big-stamp {
-      position: absolute;
-      bottom: 58px;
-      right: 16px;
-      padding: 5px 12px;
-      border: 3px solid var(--ink);
-      border-radius: 10px;
-      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border: 2.5px solid var(--ink);
+      border-radius: 9px;
+      font-size: 13.5px;
       font-weight: 900;
-      letter-spacing: 1px;
-      transform: rotate(-12deg);
-      box-shadow: 3px 3px 0 var(--ink);
+      letter-spacing: 0.5px;
+      transform: rotate(-6deg);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
       animation: stampIn 0.2s ease-out;
-      pointer-events: none;
+      flex-shrink: 0;
     }
     .big-stamp.forgive { background: var(--mint); color: var(--ink); }
     .big-stamp.punish { background: var(--orange); color: #fff; }
 
     @keyframes stampIn {
-      from { opacity: 0; transform: rotate(-20deg) scale(2); }
-      to { opacity: 1; transform: rotate(-12deg) scale(1); }
+      from { opacity: 0; transform: rotate(-14deg) scale(1.6); }
+      to { opacity: 1; transform: rotate(-6deg) scale(1); }
     }
 
     /* 底置大拇指操作区 */
@@ -911,13 +919,16 @@
 
     .share-url-pill {
       font-family: ui-monospace, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
+      line-height: 1.42;
       word-break: break-all;
       background: var(--bg);
       border: 1.5px solid var(--ink);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       margin: 6px 0 8px;
+      resize: none;
+      min-height: 46px;
     }
 
     .owner-key-box {
@@ -940,7 +951,9 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(28, 25, 23, 0.56);
+      background: rgba(28, 25, 23, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -951,13 +964,21 @@
     .guide-card {
       width: 100%;
       max-width: 392px;
-      max-height: 86dvh;
-      overflow-y: auto;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       background: var(--white);
       border: 2.5px solid var(--ink);
       box-shadow: 6px 6px 0 var(--ink);
       border-radius: 22px;
       animation: popUp 0.2s ease-out;
+    }
+
+    .guide-scroll-body {
+      overflow-y: auto;
+      flex: 1;
+      padding: 15px 16px 16px;
     }
 
     .guide-sec-title {
@@ -1220,20 +1241,22 @@
     .toast {
       position: fixed;
       left: 50%;
-      top: 18px;
-      transform: translateX(-50%) translateY(-16px);
+      top: 64px;
+      transform: translateX(-50%) translateY(-12px);
       background: var(--ink);
       color: var(--yellow);
       border: 2px solid var(--yellow);
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 13.5px;
+      padding: 8px 16px;
+      border-radius: 16px;
+      font-size: 13px;
       font-weight: 800;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      line-height: 1.4;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
       z-index: 99;
-      white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none !important; }
@@ -1271,14 +1294,14 @@
             <div class="ngl-avatar">🎁</div>
             <div>
               <div style="font-size:17px; font-weight:900;">生成你的匿名吐槽箱</div>
-              <div style="font-size:12px; opacity:0.92;">填完 2 项，自动配好专属防猜钥匙</div>
+              <div style="font-size:12px; opacity:0.92;">填个名字就能用，不用注册也不用记密码</div>
             </div>
           </div>
 
           <div class="ngl-card-body">
             <div style="display:flex; gap:8px; margin-bottom:14px;">
-              <button type="button" class="btn btn-sm btn-yellow" id="presetHostBtn" style="flex:1;">🎙️ 播间吐槽词</button>
-              <button type="button" class="btn btn-sm" id="presetPublicBtn" style="flex:1;">👯 朋友互吐词</button>
+              <button type="button" class="btn btn-sm btn-yellow" id="presetHostBtn" style="flex:1;">🎙️ 播间整活词</button>
+              <button type="button" class="btn btn-sm" id="presetPublicBtn" style="flex:1;">👯 朋友聚会词</button>
             </div>
 
             <form id="createBoxForm">
@@ -1291,11 +1314,11 @@
                 <input type="text" id="cCreator" placeholder="例如：你的昵称" maxlength="16" />
               </div>
               <div class="field">
-                <label>给吐槽人的 4 个灵感短词组（固定分类，方便统计）</label>
+                <label>大家可以从哪 4 个方向吐槽你？（点进去可改）</label>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;" id="shortTagInputs"></div>
               </div>
               <button type="button" class="soft-toggle" id="togglePenaltyEditBtn" style="margin-bottom:10px; margin-top:0;">
-                <span>⚙️ 修改处刑自罚项（已按模板配好）</span>
+                <span>⚙️ 惩罚内容（已配好，点我可改）</span>
                 <span id="penaltyEditArrow">展开</span>
               </button>
               <div id="penaltyEditWrap" class="field hidden">
@@ -1312,24 +1335,24 @@
             <div class="ngl-avatar">🎉</div>
             <div>
               <div style="font-size:17px; font-weight:900;">吐槽箱建好啦！</div>
-              <div style="font-size:12px; opacity:0.92;">已自动存进本机「我的吐槽箱」</div>
+              <div style="font-size:12px; opacity:0.92;">已自动存进这台设备的「我的吐槽箱」</div>
             </div>
           </div>
           <div class="ngl-card-body">
-            <div style="font-size:13.5px; font-weight:900;">📣 ① 发给粉丝 / 朋友写吐槽（公开安全）</div>
-            <input type="text" class="share-url-pill" id="shareSubmitUrl" readonly onclick="this.select()" style="width:100%;" />
+            <div style="font-size:13.5px; font-weight:900;">📣 ① 发给朋友 / 群里（大家点这个写）</div>
+            <textarea class="share-url-pill" id="shareSubmitUrl" rows="2" readonly onclick="this.select()"></textarea>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
-              <button class="btn btn-sm btn-grad" id="copySubmitUrlBtn">📋 复制发群里</button>
+              <button class="btn btn-sm btn-grad" id="copySubmitUrlBtn">📣 发TA开怼</button>
               <button class="btn btn-sm" id="visitSubmitUrlBtn">👀 打开试填</button>
             </div>
 
             <div class="owner-key-box">
-              <div style="font-size:13.5px; font-weight:900; color:var(--ink);">🔑 ② 存给自己换设备用（千万别发群里！）</div>
+              <div style="font-size:13.5px; font-weight:900; color:var(--ink);">🔑 ② 你自己的开箱钥匙（只发给自己，别发群里！）</div>
               <div style="font-size:12px; color:var(--muted); margin-top:3px; line-height:1.45;">
-                发给微信「文件传输助手」，回头在电脑一点直接开箱，不用记口令，别人也猜不出来。
+                发给微信「文件传输助手」，换电脑或新手机时一点直接开箱，不用记密码。
               </div>
-              <input type="text" class="share-url-pill" id="shareOwnerUrl" readonly onclick="this.select()" style="width:100%; background:#fff;" />
-              <button class="btn btn-sm btn-yellow btn-full" id="copyOwnerUrlBtn">🔑 复制箱主直通链接（只发给自己）</button>
+              <textarea class="share-url-pill" id="shareOwnerUrl" rows="2" readonly onclick="this.select()" style="background:#fff;"></textarea>
+              <button class="btn btn-sm btn-yellow btn-full" id="copyOwnerUrlBtn">🔑 复制开箱钥匙链接（只发给自己）</button>
             </div>
 
             <button class="btn btn-mint btn-full" id="visitOpenUrlBtn">📦 直接进开箱台看吐槽</button>
@@ -1347,20 +1370,14 @@
 
       <div id="myBoxesList" style="flex:1; overflow-y:auto;"></div>
 
-      <!-- 跨设备一键同步（粘贴箱主直通链接，也向下兼容旧版 ID+口令） -->
+      <!-- 跨设备一键同步（粘贴开箱钥匙链接） -->
       <div id="importBoxDrawer" class="import-drawer hidden">
-        <div style="font-size:14px; font-weight:900; margin-bottom:4px;">🔑 粘贴「箱主直通链接」一键同步</div>
+        <div style="font-size:14px; font-weight:900; margin-bottom:4px;">🔑 粘贴「开箱钥匙链接」一键同步</div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          在手机点开「我的箱子」→ 复制箱主直通链接发到电脑，直接点开就能进，也可以粘在这里同步
+          把之前存给微信文件传输助手的那条钥匙链接粘进来，点一下就同步到这台设备
         </div>
-        <div class="field" style="margin-bottom:8px;">
-          <input type="text" id="importUrlInput" placeholder="粘贴箱主直通链接（直接点那条链接更快哦）" style="padding:9px 11px; font-size:13.5px;" />
-        </div>
-        <div id="legacyPassWrap" class="field hidden" style="margin-bottom:10px;">
-          <input type="password" id="importPassInput" placeholder="老箱子请输入当时的开箱口令" style="padding:9px 11px; font-size:13.5px;" />
-        </div>
-        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-          <button type="button" class="text-link" id="toggleLegacyImportBtn" style="font-size:12px;">老箱子？点此填 ID + 口令</button>
+        <div class="field" style="margin-bottom:10px;">
+          <input type="text" id="importUrlInput" placeholder="粘贴你的「开箱钥匙链接」（直接点那条链接更快哦）" style="padding:9px 11px; font-size:13.5px;" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="btn btn-sm" id="cancelImportBtn">取消</button>
@@ -1369,18 +1386,18 @@
       </div>
 
       <div class="thumb-dock">
-        <button class="btn btn-grad btn-full" id="myCreateNewBtn">✨ 再建一个新吐槽箱</button>
-        <button class="btn btn-sm btn-full" id="openImportDrawerBtn">🔑 换设备了？粘贴箱主直通链接同步</button>
+        <button class="btn btn-grad btn-full" id="myCreateNewBtn">✨ 建我的第一个吐槽箱</button>
+        <button class="btn btn-sm btn-full" id="openImportDrawerBtn">🔑 换手机/电脑了？把钥匙链接粘进来同步</button>
       </div>
     </main>
 
     <!-- ===== 视图 4：写吐槽界面（极简一屏 + 左上角个人中心 + 右上角灯泡 + 弹幕直达合集） ===== -->
     <main id="viewSubmit" class="view-screen hidden">
       <div class="submit-stage">
-        <div class="submit-hero-top" style="position:relative; padding-top:14px;">
+        <div class="submit-hero-top" style="position:relative; padding-top:8px;">
           <button type="button" class="icon-btn mine-entry-btn" id="openSubmitMineBtn" title="查看/改删我发过的吐槽">👤 我的<span id="submitMineBadge" style="color:var(--orange);"></span></button>
           <button type="button" class="icon-btn bulb-btn" id="submitGuideBtn" title="玩法说明" style="position:absolute; top:4px; right:0;">💡</button>
-          <div class="submit-hero-title" style="margin-top:30px;">🤫 匿名开麦，别客气</div>
+          <div class="submit-hero-title" style="margin-top:46px;">🤫 匿名开麦，别客气</div>
           <span class="safe-pill">🔒 全程匿名 · 不记身份 · 放心乱吐</span>
           <div style="font-size:12px; font-weight:700; color:var(--muted);">💡 想要惩罚生效，最好提前写好你是谁</div>
         </div>
@@ -1409,12 +1426,12 @@
               <div class="danmaku-box" id="danmakuBox">
                 <div class="danmaku-head">
                   <span id="danmakuLabel" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">💬 看看大家怎么吐…</span>
-                  <button type="button" class="mini-act-btn" id="jumpToFeedBtn" style="padding:2px 8px; font-size:11px;">👀 看合集</button>
+                  <button type="button" class="mini-act-btn hidden" id="jumpToFeedBtn" style="padding:2px 8px; font-size:11px;">👀 看合集</button>
                 </div>
                 <div class="danmaku-viewport" id="danmakuViewport"></div>
               </div>
 
-              <textarea class="ngl-textarea" id="roastTextarea" placeholder="💡 比如：忘词硬撑、突然冷场、喊人救场 👀" maxlength="160"></textarea>
+              <textarea class="ngl-textarea" id="roastTextarea" placeholder="💡 灵感：忘词硬撑 · 突然冷场 · 喊人救场" maxlength="160"></textarea>
 
               <div class="compose-bar">
                 <button type="button" class="dice-chip" id="rollInspireBtn" title="换一组输入框灵感提示">🎲 换灵感</button>
@@ -1447,13 +1464,13 @@
             <div class="ngl-avatar">🎉</div>
             <div>
               <div style="font-size:17px; font-weight:900;">悄悄塞进盲盒啦！</div>
-              <div style="font-size:12px; opacity:0.92;">想改或撤回，随时点左上角「个人中心」就能管 🤫</div>
+              <div style="font-size:12px; opacity:0.92;">想改或撤回，随时点左上角「👤 我的」就能管 🤫</div>
             </div>
           </div>
           <div class="ngl-card-body" style="display:flex; flex-direction:column; gap:10px;">
             <button class="btn btn-grad btn-full" id="submitAnotherBtn">😈 手痒，再吐一条</button>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
-              <button class="btn btn-sm btn-yellow" id="doneToMineBtn">👤 去个人中心</button>
+              <button class="btn btn-sm btn-yellow" id="doneToMineBtn">👤 查看 / 改删</button>
               <button class="btn btn-sm btn-mint" id="makeOwnBoxBtn">✨ 我也建一个</button>
             </div>
           </div>
@@ -1475,7 +1492,7 @@
 
         <div style="display:flex; justify-content:space-between; padding:2px 4px;">
           <button class="text-link" id="copyCurrentLinkBtn">🔗 复制链接喊人来吐</button>
-          <button class="text-link" id="switchToOpenBtn">🔑 我是箱主 · 进来看吐槽</button>
+          <button class="text-link" id="switchToOpenBtn">🔑 我是箱主 · 去开箱</button>
         </div>
       </div>
     </main>
@@ -1530,11 +1547,11 @@
             <div class="ngl-avatar">🔑</div>
             <div>
               <div id="unlockBoxTitle" style="font-size:17px; font-weight:900;">验证箱主身份</div>
-              <div id="unlockHint" style="font-size:12px; opacity:0.92;">直接点你存好的「箱主直通链接」，或粘在下面解锁</div>
+              <div id="unlockHint" style="font-size:12px; opacity:0.92;">把存给自己的「开箱钥匙链接」粘在下面解锁，或直接点那条链接秒开</div>
             </div>
           </div>
           <div class="ngl-card-body">
-            <input type="text" id="unlockPassInput" placeholder="粘贴箱主直通链接（老箱子可填口令）" style="text-align:center; font-size:15px; font-weight:800; margin-bottom:12px;" />
+            <input type="text" id="unlockPassInput" placeholder="粘贴你的「开箱钥匙链接」" style="text-align:center; font-size:15px; font-weight:800; margin-bottom:12px;" />
             <button class="btn btn-grad btn-full" id="unlockBtn">🔓 解锁看吐槽</button>
             <div style="text-align:center; margin-top:12px;">
               <button class="text-link" id="backToSubmitBtn">← 返回匿名写吐槽页</button>
@@ -1549,8 +1566,8 @@
           <h1 id="stageBoxTitle" style="font-size:17px; font-weight:900; line-height:1.28; min-width:0; word-break:break-word;"></h1>
           <div style="display:flex; gap:6px; flex-shrink:0;">
             <button class="icon-btn" id="refreshStageBtn" title="刷新吐槽">🔄</button>
-            <button class="icon-btn" id="copyStageOwnerBtn" style="background:var(--yellow-soft);" title="复制箱主直通链接（只发给自己）">🔑</button>
-            <button class="icon-btn" id="copyStageShareBtn">📣 发粉丝</button>
+            <button class="icon-btn" id="copyStageOwnerBtn" style="background:var(--yellow-soft);" title="复制开箱钥匙链接（只发给自己）">🔑</button>
+            <button class="icon-btn" id="copyStageShareBtn">📣 发TA开怼</button>
           </div>
         </div>
 
@@ -1569,8 +1586,8 @@
             <div class="ngl-card-body" style="padding:28px 16px;">
               <div style="font-size:36px; margin-bottom:8px;">🫧</div>
               <h3 style="font-size:16px; font-weight:900; margin-bottom:6px;">箱子里暂时还是空的</h3>
-              <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">点右上角「📣 发粉丝」甩进群里，大家填完点 🔄 就能拆盲盒啦</p>
-              <button class="btn btn-sm btn-grad" id="emptyCopyBtn">📋 复制吐槽链接</button>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">点右上角「📣 发TA开怼」甩出去，大家填完点 🔄 就能拆盲盒啦</p>
+              <button class="btn btn-sm btn-grad" id="emptyCopyBtn">📣 复制发TA开怼</button>
             </div>
           </div>
         </div>
@@ -1598,14 +1615,16 @@
 
       <!-- NGL 渐变头可截图海报卡 -->
       <div class="judge-poster">
-        <div id="judgeStamp"></div>
         <div class="judge-poster-head">
           <span id="judgeScenarioTag">🔥 匿名吐槽来信</span>
           <span style="opacity:0.9; font-size:12px;">匿名盲盒</span>
         </div>
         <div class="judge-poster-body">
           <div class="judge-big-text" id="judgeContent"></div>
-          <div class="judge-author">—— 🎭 <span id="judgeAlias" style="color:var(--ink);"></span></div>
+          <div class="judge-author-row">
+            <div id="judgeStamp"></div>
+            <div class="judge-author">—— 🎭 <span id="judgeAlias" style="color:var(--ink);"></span></div>
+          </div>
           <div class="reveal-seal-bar" id="revealSealBar"></div>
         </div>
       </div>
@@ -1646,10 +1665,10 @@
     </div>
   </div>
 
-  <!-- ===== 玩法说明弹窗（场景 + 规则 + 结局爽点） ===== -->
+  <!-- ===== 玩法说明弹窗（顶部关闭固定 + 场景 + 规则 + 结局爽点） ===== -->
   <div class="guide-modal" id="guideModal">
     <div class="guide-card">
-      <div class="ngl-card-head" style="justify-content:space-between;">
+      <div class="ngl-card-head" style="justify-content:space-between; flex-shrink:0;">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="ngl-avatar">💡</div>
           <div>
@@ -1660,7 +1679,7 @@
         <button type="button" class="icon-btn" id="closeGuideBtn" style="height:30px; padding:0 10px;">✕</button>
       </div>
 
-      <div class="ngl-card-body">
+      <div class="guide-scroll-body" id="guideScrollBody">
         <div class="guide-sec-title">🎯 啥场合最适合拿出来玩？</div>
         <div class="scene-grid">
           <div class="scene-pill"><b>🎙️ 播间整活 / 周年庆：</b>提前把链接丢粉丝群收盲盒，开播公开“处刑”主播，公屏瞬间刷爆。</div>
@@ -1670,8 +1689,8 @@
 
         <div class="guide-sec-title">🎮 具体怎么玩？</div>
         <div class="scene-grid">
-          <div class="scene-pill"><b>① 建箱甩群里：</b>选好 4 个吐槽方向，群里人免登录直接塞盲盒，随便编假名逗你；想让惩罚不赖账，提前把真实昵称藏进封条里。</div>
-          <div class="scene-pill"><b>② 现场翻牌辩解：</b>开播或聚会时点「箱主直通链接」开箱，抽中哪条念哪条，30 秒倒计时看你能不能圆回来。</div>
+          <div class="scene-pill"><b>① 建箱甩群里：</b>定好 4 个吐槽方向，群里人免登录直接塞盲盒，随便编假名逗你；想让惩罚不赖账，提前把真实昵称藏进封条里。</div>
+          <div class="scene-pill"><b>② 现场翻牌辩解：</b>开播或聚会时点「开箱钥匙链接」开箱，抽中哪条念哪条，30 秒倒计时看你能不能圆回来。</div>
           <div class="scene-pill"><b>③ 全场投票定生死：</b>大伙儿觉得圆过去了就点「放过」；嘴硬圆不回来，直接点「现场处刑」！</div>
         </div>
 
@@ -1682,7 +1701,10 @@
           • <b>只留名场面，不伤和气</b>：匿名吐槽大家能看弹幕乐呵，但藏起来的「真实昵称」只有箱主撕封条才看得到，玩完随时删箱清场。
         </div>
 
-        <button type="button" class="btn btn-grad btn-full" id="guideStartCreateBtn" style="padding:12px;">✨ 手痒了，马上开一局</button>
+        <button type="button" class="btn btn-grad btn-full" id="guidePrimaryBtn" style="padding:12px;">✨ 手痒了，马上开一局</button>
+        <div style="text-align:center; margin-top:9px;" id="guideAltWrap" class="hidden">
+          <button type="button" class="text-link" id="guideAltCreateBtn">我也想建一个自己的吐槽箱 →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2098,6 +2120,11 @@
         rightBtn.classList.add('hidden');
         guideBtn.classList.remove('hidden');
         label.textContent = '👀 匿名吐槽盲盒机';
+      } else if (mode === 'my') {
+        backBtn.classList.remove('hidden');
+        rightBtn.classList.add('hidden');
+        guideBtn.classList.add('hidden');
+        label.textContent = '📦 我的吐槽箱';
       } else {
         backBtn.classList.remove('hidden');
         rightBtn.classList.remove('hidden');
@@ -2144,6 +2171,8 @@
 
       const listEl = document.getElementById('myBoxesList');
       const localList = getMyBoxes();
+      document.getElementById('myCreateNewBtn').textContent =
+        localList.length === 0 ? '✨ 建我的第一个吐槽箱' : '✨ 再建一个新吐槽箱';
 
       if (localList.length === 0) {
         listEl.innerHTML = `
@@ -2191,8 +2220,8 @@
               <button class="trash-btn" onclick="window.__deleteMyBox('${b.id}')" title="删除这个箱子">🗑️</button>
             </div>
             <div class="my-box-subactions">
-              <button class="btn btn-sm" onclick="window.__copyMyLink('${b.id}')">📣 发粉丝链接</button>
-              <button class="btn btn-sm btn-yellow" onclick="window.__copyMyOwnerLink('${b.id}')">🔑 存直通链接</button>
+              <button class="btn btn-sm" onclick="window.__copyMyLink('${b.id}')">📣 发TA开怼</button>
+              <button class="btn btn-sm btn-yellow" onclick="window.__copyMyOwnerLink('${b.id}')">🔑 存钥匙链接</button>
             </div>
           </div>
         `;
@@ -2208,17 +2237,17 @@
     };
 
     window.__copyMyLink = (id) => {
-      copyText(buildSubmitUrl(id), '📣 粉丝吐槽链接已复制，放心发群里！');
+      copyText(buildSubmitUrl(id), '📣 匿名吐槽链接已复制，放心发群里！');
     };
 
     window.__copyMyOwnerLink = (id) => {
       const found = getMyBoxes().find((b) => b.id === id);
       if (!found || !found.passcode) {
-        return showToast('这个箱子还没存钥匙，先打开解锁一次就能生成直通链接');
+        return showToast('这个箱子还没存钥匙，先打开解锁一次就能生成钥匙链接');
       }
       copyText(
         buildOwnerUrl(id, found.passcode),
-        '🔑 箱主直通链接已复制！发给微信文件传输助手，千万别发群里'
+        '🔑 开箱钥匙链接已复制！发给微信文件传输助手，千万别发群里'
       );
     };
 
@@ -2342,29 +2371,46 @@
         return `<span class="dm-pill ${alt}" onclick="window.__focusPublicFeed('${escapeHtml(r.scenarioTag)}')"><span class="dm-alias">🎭 ${escapeHtml(r.alias)}：</span>${escapeHtml(shortText)}</span>`;
       };
 
-      const row1Items = pool.filter((_, i) => i % 2 === 0);
-      const row2Items = pool.filter((_, i) => i % 2 === 1);
-
-      // 重复一遍拼出无缝无限飘屏；条数少时加长间隔防显得太密
+      // 1-2 条吐槽时用单行轻飘（防同一条刷屏 8 遍显得鬼畜），3 条以上双行错开飘屏
       const buildRowHtml = (items, extraClass) => {
         if (items.length === 0) return '';
-        let repeated = items;
-        while (repeated.length < 4) repeated = repeated.concat(items);
-        const pills = repeated.map((r, i) => makePill(r, i)).join('');
-        const dur = Math.max(14, repeated.length * 4.5);
+        let base = items;
+        if (items.length >= 2) {
+          while (base.length < 3) base = base.concat(items);
+        }
+        const pills = base.map((r, i) => makePill(r, i)).join('');
+        const dur = Math.max(12, base.length * 5.2);
         return `<div class="danmaku-track ${extraClass}" style="animation-duration:${dur}s;">${pills}${pills}</div>`;
       };
 
-      vp.innerHTML = buildRowHtml(row1Items, '') + (row2Items.length > 0 ? buildRowHtml(row2Items, 'slow') : '');
+      if (pool.length <= 2) {
+        vp.innerHTML = buildRowHtml(pool, '');
+      } else {
+        const row1Items = pool.filter((_, i) => i % 2 === 0);
+        const row2Items = pool.filter((_, i) => i % 2 === 1);
+        vp.innerHTML = buildRowHtml(row1Items, '') + buildRowHtml(row2Items, 'slow');
+      }
     }
 
-    function showSubmitMainView() {
+    function showSubmitMainView(syncUrl = true) {
       document.getElementById('viewSubmitMine').classList.add('hidden');
       document.getElementById('viewSubmit').classList.remove('hidden');
+      if (syncUrl && state.currentBox) {
+        const { mode } = getParams();
+        if (mode === 'mine') {
+          window.history.pushState({}, '', `${window.location.pathname}?box=${encodeURIComponent(state.currentBox.id)}`);
+        }
+      }
     }
 
-    async function openSubmitMineView() {
+    async function openSubmitMineView(pushUrl = true) {
       if (!state.currentBox) return;
+      if (pushUrl) {
+        const { mode } = getParams();
+        if (mode !== 'mine') {
+          window.history.pushState({}, '', `${window.location.pathname}?box=${encodeURIComponent(state.currentBox.id)}&mode=mine`);
+        }
+      }
       document.getElementById('viewSubmit').classList.add('hidden');
       document.getElementById('viewSubmitMine').classList.remove('hidden');
       playTone(540, 0.05);
@@ -2430,7 +2476,7 @@
           ? '<span style="font-size:11px; font-weight:800; background:var(--mint-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">😇 已放过</span>'
           : (r.verdict === 'punish'
             ? '<span style="font-size:11px; font-weight:800; background:var(--orange-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">🔥 已处刑</span>'
-            : '<span style="font-size:11px; font-weight:800; background:var(--white); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">🎁 待翻牌</span>');
+            : '<span style="font-size:11px; font-weight:800; background:var(--white); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">⏳ 待翻牌</span>');
         const isMine = Boolean(myMap[r.id]);
         const mineTag = isMine
           ? '<span style="font-size:11px; font-weight:900; color:var(--orange); margin-left:5px;">✨ 我发的</span>'
@@ -2512,6 +2558,8 @@
 
       pill.textContent = `${list.length} 条`;
       badge.textContent = list.length > 0 ? ` (${list.length})` : '';
+      document.getElementById('mineWriteNewBtn').textContent =
+        list.length === 0 ? '✍️ 去写第一条吐槽' : '✍️ 返回继续吐一条';
 
       if (list.length === 0) {
         listEl.innerHTML = `
@@ -2526,10 +2574,10 @@
       } else {
         listEl.innerHTML = list.map((r) => {
           const stBadge = r.verdict === 'forgive'
-            ? '<span style="font-size:11px; font-weight:800; background:var(--mint-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">😇 已被放过</span>'
+            ? '<span style="font-size:11px; font-weight:800; background:var(--mint-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">😇 已放过</span>'
             : (r.verdict === 'punish'
-              ? '<span style="font-size:11px; font-weight:800; background:var(--orange-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">🔥 已被处刑</span>'
-              : '<span style="font-size:11px; font-weight:800; background:var(--white); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">⏳ 等翻牌</span>');
+              ? '<span style="font-size:11px; font-weight:800; background:var(--orange-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">🔥 已处刑</span>'
+              : '<span style="font-size:11px; font-weight:800; background:var(--white); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">⏳ 待翻牌</span>');
           const editBtnHtml = r.verdict === 'pending'
             ? `<button type="button" class="mini-act-btn" onclick="window.__editMySent('${r.id}')">✏️ 修改</button>`
             : `<span style="font-size:11px; font-weight:700; color:var(--muted);">🔒 已翻牌</span>`;
@@ -2690,7 +2738,7 @@
 
     function renderInspireHint() {
       const hint = INSPIRE_HINT_POOL[state.inspireIdx % INSPIRE_HINT_POOL.length];
-      document.getElementById('roastTextarea').placeholder = `💡 比如：${hint} 👀`;
+      document.getElementById('roastTextarea').placeholder = `💡 灵感：${hint}`;
     }
 
     // ===== 5. 开箱台 =====
@@ -2705,7 +2753,7 @@
         const data = await api(`/api/boxes/${encodeURIComponent(boxId)}`);
         state.currentBox = data.box;
         document.getElementById('unlockBoxTitle').textContent = data.box.title;
-        document.getElementById('unlockHint').textContent = '请直接点你存好的「箱主直通链接」，或粘到下面解锁';
+        document.getElementById('unlockHint').textContent = '把存给自己的「开箱钥匙链接」粘在下面解锁，或直接点那条链接秒开';
 
         const localBox = getMyBoxes().find((b) => b.id === boxId);
         const cached = directKey || sessionStorage.getItem(`roastbox_pass_${boxId}`) || (localBox && localBox.passcode) || '';
@@ -2891,6 +2939,18 @@
         stampEl.innerHTML = '';
         penaltyCard.classList.add('hidden');
       }
+      updateJudgeNextBtn();
+    }
+
+    function updateJudgeNextBtn() {
+      const btn = document.getElementById('nextRandomBtn');
+      const pool = state.stageFilterTag === 'ALL'
+        ? state.roasts
+        : state.roasts.filter((r) => r.scenarioTag === state.stageFilterTag);
+      const pendingCount = pool.filter((r) => r.verdict === 'pending').length;
+      btn.textContent = pendingCount > 0
+        ? `🎲 抽下一张未拆盲盒 (剩 ${pendingCount} 张) →`
+        : '🎉 全部翻完啦 · 返回盲盒卡池';
     }
 
     function resetTimerUI() {
@@ -2985,7 +3045,9 @@
         : state.roasts.filter((r) => r.scenarioTag === state.stageFilterTag);
       const pending = pool.filter((r) => r.verdict === 'pending');
       if (pending.length === 0) {
-        showToast('🎉 当前分类未拆盲盒全开完啦，切换“全部”或点 🔄 刷新');
+        stopTimer();
+        document.getElementById('fullJudgeView').classList.remove('open');
+        showToast('🎉 当前盲盒全拆完啦，点 🔄 看看有没有新吐槽');
         return;
       }
       openFullJudge(pending[Math.floor(Math.random() * pending.length)]);
@@ -3000,8 +3062,21 @@
         return;
       }
       if (box) {
-        if (mode === 'open') loadOpenView(box);
-        else loadSubmitView(box);
+        if (mode === 'open') {
+          loadOpenView(box);
+        } else if (mode === 'mine') {
+          if (state.currentBox && state.currentBox.id === box) {
+            hideAllViews();
+            updateTopBar('submit');
+            openSubmitMineView(false);
+          } else {
+            loadSubmitView(box).then(() => {
+              if (state.currentBox && state.currentBox.id === box) openSubmitMineView(false);
+            });
+          }
+        } else {
+          loadSubmitView(box);
+        }
         return;
       }
       if (mode === 'create') loadCreateView();
@@ -3015,19 +3090,36 @@
 
     document.getElementById('homeCreateBtn').addEventListener('click', () => navigate('?mode=create'));
     document.getElementById('homeMyBoxesBtn').addEventListener('click', () => navigate('?mode=my'));
-    const openGuideModal = () => {
+    let guideSource = 'home';
+    const openGuideModal = (source = 'home') => {
+      guideSource = source;
       playTone(560, 0.06);
+      const primaryBtn = document.getElementById('guidePrimaryBtn');
+      const altWrap = document.getElementById('guideAltWrap');
+      if (source === 'submit') {
+        primaryBtn.textContent = '👌 懂了，回去吐一条';
+        altWrap.classList.remove('hidden');
+      } else {
+        primaryBtn.textContent = '✨ 手痒了，马上开一局';
+        altWrap.classList.add('hidden');
+      }
       document.getElementById('guideModal').classList.add('open');
+      const scrollBody = document.getElementById('guideScrollBody');
+      if (scrollBody) scrollBody.scrollTop = 0;
     };
-    document.getElementById('homeGuideBtn').addEventListener('click', openGuideModal);
-    document.getElementById('submitGuideBtn').addEventListener('click', openGuideModal);
+    document.getElementById('homeGuideBtn').addEventListener('click', () => openGuideModal('home'));
+    document.getElementById('submitGuideBtn').addEventListener('click', () => openGuideModal('submit'));
     document.getElementById('closeGuideBtn').addEventListener('click', () => {
       document.getElementById('guideModal').classList.remove('open');
     });
     document.getElementById('guideModal').addEventListener('click', (e) => {
       if (e.target.id === 'guideModal') document.getElementById('guideModal').classList.remove('open');
     });
-    document.getElementById('guideStartCreateBtn').addEventListener('click', () => {
+    document.getElementById('guidePrimaryBtn').addEventListener('click', () => {
+      document.getElementById('guideModal').classList.remove('open');
+      if (guideSource !== 'submit') navigate('?mode=create');
+    });
+    document.getElementById('guideAltCreateBtn').addEventListener('click', () => {
       document.getElementById('guideModal').classList.remove('open');
       navigate('?mode=create');
     });
@@ -3076,8 +3168,8 @@
         const ownerUrl = buildOwnerUrl(data.box.id, ownerKey);
         document.getElementById('shareSubmitUrl').value = submitUrl;
         document.getElementById('shareOwnerUrl').value = ownerUrl;
-        document.getElementById('copySubmitUrlBtn').onclick = () => copyText(submitUrl, '📣 粉丝吐槽链接已复制，放心发群里！');
-        document.getElementById('copyOwnerUrlBtn').onclick = () => copyText(ownerUrl, '🔑 箱主直通链接已复制！发给微信文件传输助手，千万别发群里');
+        document.getElementById('copySubmitUrlBtn').onclick = () => copyText(submitUrl, '📣 吐槽链接已复制，快发出去让 TA 开怼！');
+        document.getElementById('copyOwnerUrlBtn').onclick = () => copyText(ownerUrl, '🔑 开箱钥匙链接已复制！发给微信文件传输助手，千万别发群里');
         document.getElementById('visitSubmitUrlBtn').onclick = () => navigate(`?box=${encodeURIComponent(data.box.id)}`);
         document.getElementById('visitOpenUrlBtn').onclick = () => navigate(`?box=${encodeURIComponent(data.box.id)}&mode=open`);
 
@@ -3102,31 +3194,19 @@
     document.getElementById('openImportDrawerBtn').addEventListener('click', () => {
       document.getElementById('importBoxDrawer').classList.toggle('hidden');
     });
-    document.getElementById('toggleLegacyImportBtn').addEventListener('click', () => {
-      const wrap = document.getElementById('legacyPassWrap');
-      wrap.classList.toggle('hidden');
-      if (!wrap.classList.contains('hidden')) {
-        document.getElementById('importUrlInput').placeholder = '输入老箱子 ID 或粘贴链接（如：078973d5）';
-        document.getElementById('importPassInput').focus();
-      }
-    });
     document.getElementById('cancelImportBtn').addEventListener('click', () => {
       document.getElementById('importBoxDrawer').classList.add('hidden');
     });
     document.getElementById('confirmImportBtn').addEventListener('click', async () => {
       const raw = document.getElementById('importUrlInput').value.trim();
-      const manualPass = document.getElementById('importPassInput').value.trim();
-      if (!raw) return showToast('请先粘贴箱主直通链接');
+      if (!raw) return showToast('请先粘贴你的「开箱钥匙链接」');
 
       const parsed = parseOwnerLink(raw);
       const boxId = parsed.boxId;
-      const key = parsed.key || manualPass;
+      const key = parsed.key;
 
-      if (!boxId) return showToast('没识别到箱子链接，请检查是否粘贴完整');
-      if (!key) {
-        document.getElementById('legacyPassWrap').classList.remove('hidden');
-        document.getElementById('importPassInput').focus();
-        return showToast('这条不是带钥匙的直通链接，老箱子请在下面输入口令');
+      if (!boxId || !key) {
+        return showToast('这条不是完整的「开箱钥匙链接」，请复制存给自己的那条带钥匙链接');
       }
 
       try {
@@ -3137,8 +3217,6 @@
         saveMyBox({ id: data.box.id, title: data.box.title, passcode: key, createdAt: data.box.createdAt });
         sessionStorage.setItem(`roastbox_pass_${data.box.id}`, key);
         document.getElementById('importUrlInput').value = '';
-        document.getElementById('importPassInput').value = '';
-        document.getElementById('legacyPassWrap').classList.add('hidden');
         document.getElementById('importBoxDrawer').classList.add('hidden');
         playTone(680, 0.12);
         showToast('🔑 同步成功！已存进这台设备的「我的箱子」');
@@ -3154,12 +3232,12 @@
       if (!hidden) document.getElementById('realNameInput').focus();
     });
 
-    // 写吐槽页 & 独立子页（个人中心 / 大家合集）交互
-    document.getElementById('openSubmitMineBtn').addEventListener('click', openSubmitMineView);
-    document.getElementById('doneToMineBtn').addEventListener('click', openSubmitMineView);
-    document.getElementById('mineBackToSubmitBtn').addEventListener('click', showSubmitMainView);
+    // 写吐槽页 & 个人中心交互
+    document.getElementById('openSubmitMineBtn').addEventListener('click', () => openSubmitMineView(true));
+    document.getElementById('doneToMineBtn').addEventListener('click', () => openSubmitMineView(true));
+    document.getElementById('mineBackToSubmitBtn').addEventListener('click', () => showSubmitMainView(true));
     document.getElementById('mineWriteNewBtn').addEventListener('click', () => {
-      showSubmitMainView();
+      showSubmitMainView(true);
       document.getElementById('submitDoneArea').classList.add('hidden');
       document.getElementById('submitFormArea').classList.remove('hidden');
     });
@@ -3309,7 +3387,7 @@
     document.getElementById('unlockBtn').addEventListener('click', () => {
       const { box } = getParams();
       const raw = document.getElementById('unlockPassInput').value.trim();
-      if (!raw) return showToast('请粘贴箱主直通链接（老箱子可填口令）');
+      if (!raw) return showToast('请先粘贴你的「开箱钥匙链接」');
       const parsed = parseOwnerLink(raw);
       const targetBox = parsed.key && parsed.boxId ? parsed.boxId : box;
       const key = parsed.key || raw;
