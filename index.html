@@ -1009,6 +1009,178 @@
       font-size: 18px;
     }
 
+    /* 吐槽端：我发出去的吐槽 + 编辑态提示条 */
+    .edit-mode-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--yellow);
+      border: 1.8px solid var(--ink);
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .my-sent-card {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 20px;
+      padding: 13px;
+      margin-top: 2px;
+    }
+
+    .my-sent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .my-sent-item {
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+    }
+    .my-sent-item:last-child { margin-bottom: 0; }
+
+    .my-sent-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .my-sent-text {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--ink);
+      word-break: break-word;
+      margin-bottom: 7px;
+    }
+
+    .my-sent-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(28, 25, 23, 0.18);
+    }
+
+    .mini-act-btn {
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .mini-act-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+    .mini-act-btn.danger { background: var(--orange-soft); color: var(--orange); }
+
+    /* 槽点弹幕飘屏区 */
+    .danmaku-box {
+      background: #fffcf3;
+      border: 1.5px dashed rgba(28, 25, 23, 0.32);
+      border-radius: 14px;
+      padding: 8px 0 9px;
+      margin: 2px 0 8px;
+      overflow: hidden;
+    }
+
+    .danmaku-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 10px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .danmaku-viewport {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .danmaku-track {
+      display: flex;
+      gap: 8px;
+      width: max-content;
+      padding-left: 10px;
+      animation: dmScroll 20s linear infinite;
+    }
+    .danmaku-track.slow { animation-duration: 26s; animation-direction: normal; }
+    .danmaku-viewport:hover .danmaku-track,
+    .danmaku-viewport:active .danmaku-track { animation-play-state: paused; }
+
+    @keyframes dmScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .dm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--white);
+      border: 1.4px solid var(--ink);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .dm-pill.alt1 { background: #f3ecff; }
+    .dm-pill.alt2 { background: var(--mint-soft); }
+    .dm-pill.alt3 { background: var(--yellow-soft); }
+    .dm-alias { font-weight: 900; color: var(--orange); }
+
+    .danmaku-empty {
+      padding: 3px 10px 1px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* 大家吐槽匿名合集 */
+    .public-feed-card {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 20px;
+      padding: 13px;
+      margin-top: 2px;
+    }
+
+    .public-feed-item {
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+    }
+    .public-feed-item:last-child { margin-bottom: 0; }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -1189,8 +1361,21 @@
             </div>
 
             <div class="ngl-card-body">
+              <div class="edit-mode-banner hidden" id="editModeBanner">
+                <span>✏️ 正在修改你发过的吐槽</span>
+                <button type="button" class="mini-act-btn" id="cancelEditRoastBtn">取消修改</button>
+              </div>
               <!-- 箱主锁定的固定情景分类（用于后台准确统计） -->
               <div class="prompt-words-wrap" id="submitWordChips"></div>
+
+              <!-- 关于当前槽点，别人匿名都在吐啥（飘屏弹幕） -->
+              <div class="danmaku-box" id="danmakuBox">
+                <div class="danmaku-head">
+                  <span id="danmakuLabel" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">💬 看看大家怎么吐…</span>
+                  <button type="button" class="mini-act-btn" id="jumpToFeedBtn" style="padding:2px 8px; font-size:11px;">👀 看合集</button>
+                </div>
+                <div class="danmaku-viewport" id="danmakuViewport"></div>
+              </div>
 
               <textarea class="ngl-textarea" id="roastTextarea" placeholder="💡 比如：忘词硬撑、突然冷场、喊人救场 👀" maxlength="160"></textarea>
 
@@ -1225,7 +1410,7 @@
             <div class="ngl-avatar">🎉</div>
             <div>
               <div style="font-size:17px; font-weight:900;">悄悄塞进盲盒啦！</div>
-              <div style="font-size:12px; opacity:0.92;">谁也不知道这条是你写的 🤫</div>
+              <div style="font-size:12px; opacity:0.92;">谁也不知道这条是你写的，下面随时可改可撤回 🤫</div>
             </div>
           </div>
           <div class="ngl-card-body" style="display:flex; flex-direction:column; gap:10px;">
@@ -1233,6 +1418,29 @@
             <button class="btn btn-yellow btn-full" id="makeOwnBoxBtn">✨ 我也建一个我的吐槽箱</button>
           </div>
         </div>
+
+        <!-- 我发出去的吐槽（仅当前手机本人可见，可修改/撤回删除） -->
+        <section id="mySentSection" class="my-sent-card hidden">
+          <div class="my-sent-head">
+            <div style="font-size:14px; font-weight:900;">📝 我发过的吐槽 <span style="font-size:11.5px; font-weight:700; color:var(--muted);">（仅自己可见）</span></div>
+            <span class="count-pill" id="mySentCountPill">0 条</span>
+          </div>
+          <div id="mySentList"></div>
+        </section>
+
+        <!-- 大家都在吐啥 · 匿名吐槽合集（严守匿名，绝不露真实昵称） -->
+        <section id="publicFeedSection" class="public-feed-card hidden">
+          <div class="my-sent-head">
+            <div style="font-size:14.5px; font-weight:900;">🔥 大家都在吐啥 <span style="font-size:11.5px; font-weight:700; color:var(--muted);">（匿名合集）</span></div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="count-pill" id="publicFeedCountPill">0 条</span>
+              <button type="button" class="mini-act-btn" id="refreshPublicFeedBtn" title="刷新合集" style="padding:2px 8px;">🔄</button>
+            </div>
+          </div>
+          <div class="filter-strip" id="publicFeedFilters" style="padding-bottom:8px;"></div>
+          <div id="publicFeedList"></div>
+          <button type="button" class="soft-toggle hidden" id="toggleFeedExpandBtn" style="justify-content:center; margin-top:8px;"></button>
+        </section>
 
         <div style="display:flex; justify-content:space-between; padding:2px 4px;">
           <button class="text-link" id="copyCurrentLinkBtn">🔗 复制链接喊人来吐</button>
@@ -1399,7 +1607,7 @@
         <div class="guide-outcome">
           • 判<b>「处刑」</b>立刻自动抽签：清唱、土味情话、夸人 30 秒，当场兑现绝不冷场。<br />
           • 猜完一键<b>撕封条破案</b>：当场揪出幕后黑手，谁也别想事后赖账！<br />
-          • <b>只留名场面，不伤和气</b>：吐槽内容只有箱主本人能看，玩完随时删箱清场，把憋着的小别扭全变成笑料。
+          • <b>只留名场面，不伤和气</b>：匿名吐槽大家能看弹幕乐呵，但藏起来的「真实昵称」只有箱主撕封条才看得到，玩完随时删箱清场。
         </div>
 
         <button type="button" class="btn btn-grad btn-full" id="guideStartCreateBtn" style="padding:12px;">✨ 手痒了，马上开一局</button>
@@ -1482,6 +1690,11 @@
       inspireIdx: 0,
       stageFilterTag: 'ALL',
       currentAlias: '',
+      mySentRoasts: [],
+      publicRoasts: [],
+      publicFeedFilter: 'ALL',
+      publicFeedExpanded: false,
+      editingRoast: null,
       passcode: '',
       roasts: [],
       activeRoast: null,
@@ -1582,6 +1795,46 @@
           p_alias: body.alias,
           p_real_name: body.realName || ''
         });
+      }
+
+      const mMyRoasts = url.match(/^\/api\/boxes\/([^/]+)\/my-roasts$/);
+      if (mMyRoasts && method === 'POST') {
+        return rpc('get_my_roasts', {
+          p_box_id: decodeURIComponent(mMyRoasts[1]),
+          p_tokens: body.tokens || []
+        });
+      }
+
+      const mPubRoasts = url.match(/^\/api\/boxes\/([^/]+)\/public-roasts$/);
+      if (mPubRoasts && method === 'GET') {
+        return rpc('get_box_public_roasts', { p_box_id: decodeURIComponent(mPubRoasts[1]) });
+      }
+
+      const mMyRoastItem = url.match(/^\/api\/boxes\/([^/]+)\/my-roasts\/([^/]+)$/);
+      if (mMyRoastItem) {
+        const boxId = decodeURIComponent(mMyRoastItem[1]);
+        const roastId = decodeURIComponent(mMyRoastItem[2]);
+        if (method === 'PATCH') {
+          if (hasBlockedWord((body.content || '') + ' ' + (body.alias || '') + ' ' + (body.realName || ''))) {
+            throw new Error('为了保护播间合规，请换个更幽默温和的说法哦');
+          }
+          return rpc('update_my_roast', {
+            p_box_id: boxId,
+            p_roast_id: roastId,
+            p_author_token: body.authorToken || '',
+            p_tag: body.scenarioTag || '🔥 匿名吐槽',
+            p_content: body.content,
+            p_alias: body.alias,
+            p_real_name: body.realName || ''
+          });
+        }
+        if (method === 'DELETE') {
+          return rpc('delete_my_roast', {
+            p_box_id: boxId,
+            p_roast_id: roastId,
+            p_author_token: body.authorToken || ''
+          });
+        }
       }
 
       const mVerdict = url.match(/^\/api\/boxes\/([^/]+)\/roasts\/([^/]+)\/verdict$/);
@@ -1694,6 +1947,28 @@
     function removeMyBoxLocal(id) {
       const list = getMyBoxes().filter((item) => item.id !== id);
       localStorage.setItem(MY_BOXES_KEY, JSON.stringify(list));
+    }
+
+    // 吐槽端：本机记住“我自己发给这个箱子的吐槽凭据”（只存自己手机，别人绝对看不到）
+    function getMySentTokens(boxId) {
+      try {
+        const list = JSON.parse(localStorage.getItem(`roastbox_sent_tokens_${boxId}`) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMySentToken(boxId, id, token) {
+      if (!id || !token) return;
+      const list = getMySentTokens(boxId).filter((item) => item.id !== id);
+      list.unshift({ id, token });
+      localStorage.setItem(`roastbox_sent_tokens_${boxId}`, JSON.stringify(list));
+    }
+
+    function removeMySentToken(boxId, id) {
+      const list = getMySentTokens(boxId).filter((item) => item.id !== id);
+      localStorage.setItem(`roastbox_sent_tokens_${boxId}`, JSON.stringify(list));
     }
 
     function getParams() {
@@ -1901,6 +2176,9 @@
         }
         state.selectedWordIdx = 0;
         state.currentAlias = pickRandomAlias();
+        state.editingRoast = null;
+        document.getElementById('editModeBanner').classList.add('hidden');
+        document.getElementById('submitRoastBtn').textContent = '🚀 匿名塞进吐槽箱';
 
         document.getElementById('submitBoxTitle').textContent = box.title;
         document.getElementById('submitCreatorName').textContent = box.creatorName;
@@ -1917,11 +2195,326 @@
 
         renderWordChips();
         renderInspireHint();
+        state.publicFeedFilter = 'ALL';
+        state.publicFeedExpanded = false;
+        await Promise.all([refreshMySentRoasts(boxId), refreshPublicRoasts(boxId)]);
       } catch (e) {
         showToast(e.message);
         navigate('');
       }
     }
+
+    async function refreshPublicRoasts(boxId) {
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(boxId)}/public-roasts`);
+        state.publicRoasts = data.roasts || [];
+        if (typeof data.roastCount === 'number') {
+          document.getElementById('submitBoxCount').textContent = `已塞 ${data.roastCount} 条`;
+        }
+        renderDanmakuBar();
+        renderPublicFeed();
+      } catch {
+        state.publicRoasts = [];
+        renderDanmakuBar();
+        renderPublicFeed();
+      }
+    }
+
+    function renderDanmakuBar() {
+      const labelEl = document.getElementById('danmakuLabel');
+      const vp = document.getElementById('danmakuViewport');
+      const jumpBtn = document.getElementById('jumpToFeedBtn');
+      const currentTag = state.activeWordChips[state.selectedWordIdx] || '';
+      const all = state.publicRoasts || [];
+      const tagMatches = currentTag ? all.filter((r) => r.scenarioTag === currentTag) : [];
+
+      jumpBtn.textContent = all.length > 0 ? `👀 看合集 (${all.length})` : '👀 看合集';
+      jumpBtn.classList.toggle('hidden', all.length === 0);
+
+      if (all.length === 0) {
+        labelEl.textContent = currentTag ? `💬 关于「${currentTag}」` : '💬 播间弹幕槽';
+        vp.innerHTML = '<div class="danmaku-empty">🫧 还没人开第一炮，等你来抢沙发！</div>';
+        return;
+      }
+
+      let pool = tagMatches;
+      if (pool.length > 0) {
+        labelEl.textContent = `💬 关于「${currentTag}」大家在吐 (${pool.length})`;
+      } else {
+        pool = all;
+        labelEl.textContent = `💬 「${currentTag}」等你首吐 · 先看看别的槽点`;
+      }
+
+      const makePill = (r, idx) => {
+        const alt = idx % 3 === 1 ? 'alt1' : (idx % 3 === 2 ? 'alt2' : 'alt3');
+        const shortText = r.content.length > 26 ? r.content.slice(0, 26) + '…' : r.content;
+        return `<span class="dm-pill ${alt}" onclick="window.__focusPublicFeed('${escapeHtml(r.scenarioTag)}')"><span class="dm-alias">🎭 ${escapeHtml(r.alias)}：</span>${escapeHtml(shortText)}</span>`;
+      };
+
+      const row1Items = pool.filter((_, i) => i % 2 === 0);
+      const row2Items = pool.filter((_, i) => i % 2 === 1);
+
+      // 重复一遍拼出无缝无限飘屏；条数少时加长间隔防显得太密
+      const buildRowHtml = (items, extraClass) => {
+        if (items.length === 0) return '';
+        let repeated = items;
+        while (repeated.length < 4) repeated = repeated.concat(items);
+        const pills = repeated.map((r, i) => makePill(r, i)).join('');
+        const dur = Math.max(14, repeated.length * 4.5);
+        return `<div class="danmaku-track ${extraClass}" style="animation-duration:${dur}s;">${pills}${pills}</div>`;
+      };
+
+      vp.innerHTML = buildRowHtml(row1Items, '') + (row2Items.length > 0 ? buildRowHtml(row2Items, 'slow') : '');
+    }
+
+    function renderPublicFeed() {
+      const sec = document.getElementById('publicFeedSection');
+      const listEl = document.getElementById('publicFeedList');
+      const filterEl = document.getElementById('publicFeedFilters');
+      const countPill = document.getElementById('publicFeedCountPill');
+      const expandBtn = document.getElementById('toggleFeedExpandBtn');
+      const all = state.publicRoasts || [];
+
+      if (all.length === 0) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      countPill.textContent = `${all.length} 条`;
+
+      const counts = {};
+      all.forEach((r) => { counts[r.scenarioTag] = (counts[r.scenarioTag] || 0) + 1; });
+      const tags = [...state.activeWordChips];
+      Object.keys(counts).forEach((t) => { if (!tags.includes(t)) tags.push(t); });
+
+      const filterItems = [{ tag: 'ALL', label: `全部 (${all.length})` }]
+        .concat(tags.map((t) => ({ tag: t, label: `${t} (${counts[t] || 0})` })));
+
+      filterEl.innerHTML = filterItems.map((it) => `
+        <button type="button" class="filter-pill ${state.publicFeedFilter === it.tag ? 'active' : ''}" data-ptag="${escapeHtml(it.tag)}">
+          ${escapeHtml(it.label)}
+        </button>
+      `).join('');
+
+      filterEl.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.publicFeedFilter = btn.dataset.ptag;
+          state.publicFeedExpanded = false;
+          playTone(500, 0.04);
+          renderPublicFeed();
+        });
+      });
+
+      const filtered = state.publicFeedFilter === 'ALL'
+        ? all
+        : all.filter((r) => r.scenarioTag === state.publicFeedFilter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:16px 8px; font-size:12.5px; font-weight:700; color:var(--muted);">🫧 这个槽点暂时还没人写，快去上面抢沙发！</div>';
+        expandBtn.classList.add('hidden');
+        return;
+      }
+
+      const myIds = new Set((state.mySentRoasts || []).map((r) => r.id));
+      const limit = state.publicFeedExpanded ? filtered.length : 5;
+      const shown = filtered.slice(0, limit);
+
+      listEl.innerHTML = shown.map((r) => {
+        const stBadge = r.verdict === 'forgive'
+          ? '<span style="font-size:11px; font-weight:800; background:var(--mint-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">😇 已放过</span>'
+          : (r.verdict === 'punish'
+            ? '<span style="font-size:11px; font-weight:800; background:var(--orange-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">🔥 已处刑</span>'
+            : '<span style="font-size:11px; font-weight:800; background:var(--white); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">🎁 待翻牌</span>');
+        const mineTag = myIds.has(r.id)
+          ? '<span style="font-size:11px; font-weight:900; color:var(--orange); margin-left:4px;">✨ 我发的</span>'
+          : '';
+        return `
+          <div class="public-feed-item">
+            <div class="my-sent-meta">
+              <span class="tile-tag" style="margin-top:0;">${escapeHtml(r.scenarioTag)}</span>
+              ${stBadge}
+            </div>
+            <div class="my-sent-text" style="margin-bottom:5px;">${escapeHtml(r.content)}</div>
+            <div style="font-size:11.5px; font-weight:700; color:var(--muted);">🎭 ${escapeHtml(r.alias)}${mineTag}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (filtered.length > 5) {
+        expandBtn.classList.remove('hidden');
+        expandBtn.textContent = state.publicFeedExpanded
+          ? '收起部分吐槽 ↑'
+          : `展开查看全部 ${filtered.length} 条吐槽 ↓`;
+      } else {
+        expandBtn.classList.add('hidden');
+      }
+    }
+
+    window.__focusPublicFeed = (tag) => {
+      if (tag) state.publicFeedFilter = tag;
+      renderPublicFeed();
+      const sec = document.getElementById('publicFeedSection');
+      if (sec && !sec.classList.contains('hidden')) {
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    async function refreshMySentRoasts(boxId) {
+      const tokens = getMySentTokens(boxId);
+      if (tokens.length === 0) {
+        state.mySentRoasts = [];
+        renderMySentRoasts();
+        return;
+      }
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(boxId)}/my-roasts`, {
+          method: 'POST',
+          body: JSON.stringify({ tokens })
+        });
+        const tokenMap = {};
+        tokens.forEach((t) => { tokenMap[t.id] = t.token; });
+        const list = (data.roasts || []).map((r) => ({ ...r, token: tokenMap[r.id] || '' }));
+        state.mySentRoasts = list;
+        // 清理已经被箱主删掉的旧凭据
+        const aliveIds = new Set(list.map((r) => r.id));
+        const pruned = tokens.filter((t) => aliveIds.has(t.id));
+        if (pruned.length !== tokens.length) {
+          localStorage.setItem(`roastbox_sent_tokens_${boxId}`, JSON.stringify(pruned));
+        }
+        if (typeof data.roastCount === 'number') {
+          document.getElementById('submitBoxCount').textContent = `已塞 ${data.roastCount} 条`;
+        }
+        renderMySentRoasts();
+      } catch {
+        // 静默兜底，不打断写吐槽主流程
+      }
+    }
+
+    function renderMySentRoasts() {
+      const sec = document.getElementById('mySentSection');
+      const listEl = document.getElementById('mySentList');
+      const pill = document.getElementById('mySentCountPill');
+      const list = state.mySentRoasts || [];
+
+      if (list.length === 0) {
+        sec.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      sec.classList.remove('hidden');
+      pill.textContent = `${list.length} 条`;
+
+      listEl.innerHTML = list.map((r) => {
+        const stBadge = r.verdict === 'forgive'
+          ? '<span style="font-size:11px; font-weight:800; background:var(--mint-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">😇 已被放过</span>'
+          : (r.verdict === 'punish'
+            ? '<span style="font-size:11px; font-weight:800; background:var(--orange-soft); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">🔥 已被处刑</span>'
+            : '<span style="font-size:11px; font-weight:800; background:var(--white); border:1.2px solid var(--ink); padding:1px 7px; border-radius:999px;">⏳ 等翻牌</span>');
+        const editBtnHtml = r.verdict === 'pending'
+          ? `<button type="button" class="mini-act-btn" onclick="window.__editMySent('${r.id}')">✏️ 修改</button>`
+          : `<span style="font-size:11px; font-weight:700; color:var(--muted);">🔒 已翻牌</span>`;
+        const realHint = r.realName
+          ? ` · 🔓 ${escapeHtml(r.realName)}`
+          : '';
+        return `
+          <div class="my-sent-item">
+            <div class="my-sent-meta">
+              <span class="tile-tag" style="margin-top:0;">${escapeHtml(r.scenarioTag)}</span>
+              ${stBadge}
+            </div>
+            <div class="my-sent-text">${escapeHtml(r.content)}</div>
+            <div class="my-sent-foot">
+              <span style="font-size:11.5px; font-weight:700; color:var(--muted);">🎭 ${escapeHtml(r.alias)}${realHint}</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${editBtnHtml}
+                <button type="button" class="mini-act-btn danger" onclick="window.__deleteMySent('${r.id}')">🗑️ 撤回删除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exitEditRoastMode(resetFields = true) {
+      state.editingRoast = null;
+      document.getElementById('editModeBanner').classList.add('hidden');
+      document.getElementById('submitRoastBtn').textContent = '🚀 匿名塞进吐槽箱';
+      if (resetFields) {
+        const draft = state.currentBox ? (localStorage.getItem(`roast_draft_${state.currentBox.id}`) || '') : '';
+        document.getElementById('roastTextarea').value = draft;
+        document.getElementById('charCount').textContent = draft.length;
+        document.getElementById('realNameInput').value = '';
+        document.getElementById('realNameWrap').classList.add('hidden');
+        document.getElementById('realNameArrow').textContent = '选填';
+        state.currentAlias = pickRandomAlias(state.currentAlias);
+        document.getElementById('aliasInput').value = state.currentAlias;
+      }
+    }
+
+    window.__editMySent = (id) => {
+      const target = (state.mySentRoasts || []).find((r) => r.id === id);
+      if (!target) return;
+      if (target.verdict !== 'pending') {
+        return showToast('这条已经被箱主翻牌盖章啦，不能再改内容咯');
+      }
+      state.editingRoast = { id: target.id, token: target.token };
+      const tagIdx = state.activeWordChips.indexOf(target.scenarioTag);
+      state.selectedWordIdx = tagIdx >= 0 ? tagIdx : 0;
+      renderWordChips();
+
+      document.getElementById('submitDoneArea').classList.add('hidden');
+      document.getElementById('submitFormArea').classList.remove('hidden');
+      document.getElementById('editModeBanner').classList.remove('hidden');
+      document.getElementById('submitRoastBtn').textContent = '💾 保存修改';
+
+      document.getElementById('roastTextarea').value = target.content;
+      document.getElementById('charCount').textContent = target.content.length;
+      state.currentAlias = target.alias || pickRandomAlias();
+      document.getElementById('aliasInput').value = state.currentAlias;
+
+      if (target.realName) {
+        document.getElementById('realNameInput').value = target.realName;
+        document.getElementById('realNameWrap').classList.remove('hidden');
+        document.getElementById('realNameArrow').textContent = '收起';
+      } else {
+        document.getElementById('realNameInput').value = '';
+        document.getElementById('realNameWrap').classList.add('hidden');
+        document.getElementById('realNameArrow').textContent = '选填';
+      }
+
+      document.getElementById('submitFormArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => document.getElementById('roastTextarea').focus(), 200);
+    };
+
+    window.__deleteMySent = async (id) => {
+      if (!state.currentBox) return;
+      const target = (state.mySentRoasts || []).find((r) => r.id === id);
+      if (!target) return;
+      if (!window.confirm('确定撤回删除这条吐槽吗？箱主那边也会同步消失。')) return;
+      try {
+        const data = await api(`/api/boxes/${encodeURIComponent(state.currentBox.id)}/my-roasts/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          body: JSON.stringify({ authorToken: target.token })
+        });
+        removeMySentToken(state.currentBox.id, id);
+        state.mySentRoasts = state.mySentRoasts.filter((r) => r.id !== id);
+        if (state.editingRoast && state.editingRoast.id === id) {
+          exitEditRoastMode(true);
+        }
+        if (typeof data.roastCount === 'number') {
+          document.getElementById('submitBoxCount').textContent = `已塞 ${data.roastCount} 条`;
+        }
+        renderMySentRoasts();
+        state.publicRoasts = (state.publicRoasts || []).filter((r) => r.id !== id);
+        renderDanmakuBar();
+        renderPublicFeed();
+        playTone(320, 0.1);
+        showToast('🗑️ 已撤回删除');
+      } catch (e) {
+        showToast(e.message);
+      }
+    };
 
     function renderWordChips() {
       const wrap = document.getElementById('submitWordChips');
@@ -1936,6 +2529,7 @@
           state.selectedWordIdx = Number(btn.dataset.idx);
           playTone(500, 0.05);
           renderWordChips();
+          renderDanmakuBar();
         });
       });
     }
@@ -2407,9 +3001,32 @@
     });
 
     // 写吐槽页交互
+    document.getElementById('jumpToFeedBtn').addEventListener('click', () => {
+      const currentTag = state.activeWordChips[state.selectedWordIdx] || 'ALL';
+      const hasCurrent = (state.publicRoasts || []).some((r) => r.scenarioTag === currentTag);
+      window.__focusPublicFeed(hasCurrent ? currentTag : 'ALL');
+    });
+
+    document.getElementById('refreshPublicFeedBtn').addEventListener('click', async () => {
+      if (!state.currentBox) return;
+      await refreshPublicRoasts(state.currentBox.id);
+      playTone(600, 0.05);
+      showToast('🔄 匿名合集已刷新');
+    });
+
+    document.getElementById('toggleFeedExpandBtn').addEventListener('click', () => {
+      state.publicFeedExpanded = !state.publicFeedExpanded;
+      renderPublicFeed();
+    });
+
+    document.getElementById('cancelEditRoastBtn').addEventListener('click', () => {
+      exitEditRoastMode(true);
+      showToast('已取消修改');
+    });
+
     document.getElementById('roastTextarea').addEventListener('input', (e) => {
       document.getElementById('charCount').textContent = e.target.value.length;
-      if (state.currentBox) {
+      if (state.currentBox && !state.editingRoast) {
         localStorage.setItem(`roast_draft_${state.currentBox.id}`, e.target.value);
       }
     });
@@ -2432,42 +3049,77 @@
 
     document.getElementById('submitRoastBtn').addEventListener('click', async () => {
       if (!state.currentBox) return;
+      const btn = document.getElementById('submitRoastBtn');
       const content = document.getElementById('roastTextarea').value.trim();
       const realName = document.getElementById('realNameInput').value.trim();
       const customAlias = document.getElementById('aliasInput').value.trim();
       const finalAlias = customAlias || pickRandomAlias();
       state.currentAlias = finalAlias;
       const tag = state.activeWordChips[state.selectedWordIdx] || '🔥 匿名吐槽';
+
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = state.editingRoast ? '⏳ 正在保存修改…' : '⏳ 正在塞进盲盒…';
+
       try {
-        const data = await api(`/api/boxes/${encodeURIComponent(state.currentBox.id)}/roasts`, {
-          method: 'POST',
-          body: JSON.stringify({
-            scenarioTag: tag,
-            prompt: tag,
-            content,
-            alias: finalAlias,
-            realName
-          })
-        });
-        localStorage.removeItem(`roast_draft_${state.currentBox.id}`);
-        document.getElementById('submitBoxCount').textContent = `已塞 ${data.roastCount} 条`;
-        document.getElementById('submitFormArea').classList.add('hidden');
-        document.getElementById('submitDoneArea').classList.remove('hidden');
-        playTone(620, 0.08);
-        setTimeout(() => playTone(860, 0.14), 75);
+        if (state.editingRoast) {
+          const { id, token } = state.editingRoast;
+          const data = await api(`/api/boxes/${encodeURIComponent(state.currentBox.id)}/my-roasts/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              authorToken: token,
+              scenarioTag: tag,
+              content,
+              alias: finalAlias,
+              realName
+            })
+          });
+          state.mySentRoasts = state.mySentRoasts.map((r) => (r.id === id ? { ...data.roast, token } : r));
+          exitEditRoastMode(true);
+          renderMySentRoasts();
+          refreshPublicRoasts(state.currentBox.id);
+          playTone(720, 0.1);
+          showToast('✅ 修改已保存，箱主那边已同步更新！');
+        } else {
+          const data = await api(`/api/boxes/${encodeURIComponent(state.currentBox.id)}/roasts`, {
+            method: 'POST',
+            body: JSON.stringify({
+              scenarioTag: tag,
+              prompt: tag,
+              content,
+              alias: finalAlias,
+              realName
+            })
+          });
+          localStorage.removeItem(`roast_draft_${state.currentBox.id}`);
+          if (data.roastId && data.authorToken) {
+            saveMySentToken(state.currentBox.id, data.roastId, data.authorToken);
+            if (data.roast) {
+              state.mySentRoasts = [{ ...data.roast, token: data.authorToken }, ...state.mySentRoasts];
+              renderMySentRoasts();
+            } else {
+              await refreshMySentRoasts(state.currentBox.id);
+            }
+          }
+          refreshPublicRoasts(state.currentBox.id);
+          document.getElementById('submitBoxCount').textContent = `已塞 ${data.roastCount} 条`;
+          document.getElementById('submitFormArea').classList.add('hidden');
+          document.getElementById('submitDoneArea').classList.remove('hidden');
+          playTone(620, 0.08);
+          setTimeout(() => playTone(860, 0.14), 75);
+        }
       } catch (err) {
         showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = state.editingRoast ? '💾 保存修改' : '🚀 匿名塞进吐槽箱';
       }
     });
 
     document.getElementById('submitAnotherBtn').addEventListener('click', () => {
+      exitEditRoastMode(true);
       document.getElementById('roastTextarea').value = '';
       document.getElementById('charCount').textContent = '0';
-      document.getElementById('realNameInput').value = '';
-      document.getElementById('realNameWrap').classList.add('hidden');
-      document.getElementById('realNameArrow').textContent = '选填';
-      state.currentAlias = pickRandomAlias(state.currentAlias);
-      document.getElementById('aliasInput').value = state.currentAlias;
       document.getElementById('submitDoneArea').classList.add('hidden');
       document.getElementById('submitFormArea').classList.remove('hidden');
     });
